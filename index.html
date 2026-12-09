@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zehram's Advent Calendar</title>
+<meta name="claude:search" content="An interactive advent calendar with 24 numbered doors and one special Z door. Tapping a door plays a glyph-art animation: a heart-shaped gift drawn in text characters bursts open and a frame rises with that day's surprise and a romantic message in Turkish and French. Black, burgundy, red and rose palette; opened doors are remembered.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, intimate, elegant — a love letter, not a toy.
+   IDEA: the reference's text-glyph gift heart that bursts open and raises a framed surprise, behind 24 numbered doors.
+   PICTURE: a live glyph heart wrapped with a ribbon, drawn in characters on a night field.
+   COLOUR and TYPE: black ground, bordeaux and red, rose and blush pink, a little gold ribbon; Jost light caps + Cormorant italic; monospace glyphs.
+   LAYOUT: hero heart, then the door grid with the Z door at its heart; a window opens over it like the reference app. */
+:root{color-scheme:dark;--bg:#050203;--ink:#f6e6ec;--mut:#b88e9c;--bord:#5e0c1f;--red:#e0284a;--rose:#ff7aa2;--blush:#ffc2d4;--gold:#e8c9a0;--line:#3a1420}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;font-weight:300;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+background-image:radial-gradient(1px 1px at 12% 18%,#fff6 50%,transparent),radial-gradient(1px 1px at 78% 12%,#fff5 50%,transparent),radial-gradient(1px 1px at 55% 40%,#fff3 50%,transparent),radial-gradient(1px 1px at 30% 70%,#fff4 50%,transparent),radial-gradient(1px 1px at 88% 66%,#fff5 50%,transparent),radial-gradient(1px 1px at 8% 90%,#fff3 50%,transparent),radial-gradient(900px 500px at 50% -10%,#2a0712 0%,transparent 70%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.it{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#intro{position:fixed;inset:0;z-index:50;background:#050203;display:grid;place-items:center;text-align:center;padding:24px;transition:opacity .9s,visibility .9s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .in>*{opacity:0;transform:translateY(10px);animation:up 1.1s forwards}
+#intro .cap{letter-spacing:.32em;font-size:13px;color:var(--mut);margin:0 0 18px;animation-delay:.2s}
+#intro h1{font:italic 500 clamp(52px,14vw,96px)/1 "Cormorant Garamond",serif;margin:0;color:var(--blush);animation-delay:.8s}
+#intro p.it{font-size:clamp(20px,5vw,26px);line-height:1.35;color:var(--ink);margin:18px 0 34px;animation-delay:1.6s}
+#intro button{animation-delay:2.4s;background:transparent;border:1px solid var(--rose);color:var(--blush);padding:14px 30px;border-radius:999px;letter-spacing:.14em;font-size:14px;min-height:48px}
+#intro button:hover{background:#ff7aa214}
+@keyframes up{to{opacity:1;transform:none}}
+</style>
+<div id="intro" role="dialog" aria-label="Hoş geldin">
+  <div class="in">
+    <p class="cap">| ADVENT CALENDAR |</p>
+    <h1>Zehra’m,</h1>
+    <p class="it">bu takvimin her kapısı senin için.<br>Un calendrier rempli d’amour.</p>
+    <button id="enter">TAKVİMİ AÇ, MON AMOUR</button>
+  </div>
+</div>
+
+<style>
+.hero{padding:clamp(28px,5vw,56px) max(5vw,16px) 8px;text-align:center;max-width:1100px;margin:0 auto}
+.hero .cap{letter-spacing:.32em;font-size:13px;color:var(--mut);margin:0}
+.hero h1{font:400 clamp(30px,6vw,48px)/1.08 Jost,sans-serif;letter-spacing:.08em;margin:10px 0 6px;text-transform:uppercase;text-wrap:balance}
+.hero .sub{font-size:clamp(19px,4.4vw,24px);color:var(--blush);margin:0}
+.heart{position:relative;height:clamp(240px,46vw,360px);margin:14px auto 0;max-width:620px}
+.heart canvas{position:absolute;inset:0;width:100%;height:100%}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 0}
+.meta b{color:var(--blush);font-weight:500}
+</style>
+<header class="hero">
+  <p class="cap">| ADVENT CALENDAR |</p>
+  <h1>Zehram’s Advent Calendar</h1>
+  <p class="sub it">Un calendrier rempli d’amour, spécialement pour Zehra.</p>
+  <div class="heart"><canvas id="hero" aria-label="Karakterlerden oluşan, kurdeleli bir kalp hediye kutusu"></canvas></div>
+  <p class="meta" id="meta"></p>
+</header>
+
+<style>
+.cal{max-width:1100px;margin:0 auto;padding:18px max(4vw,12px) 40px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:10px;perspective:900px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}}
+.door{position:relative;aspect-ratio:1;border:0;padding:0;background:#0d0407;border-radius:12px;overflow:visible}
+.door .in{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#3a0a18,#0d0407 70%);color:var(--blush);font-size:12px;letter-spacing:.08em}
+.door .cv{position:absolute;inset:0;border-radius:12px;border:1px solid var(--line);background:#12060a var(--img) center 44%/64% no-repeat;transform-origin:50% 0;transition:transform .55s cubic-bezier(.3,.7,.2,1),box-shadow .3s;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden}
+.door b{font:500 clamp(26px,7vw,40px)/1 "Cormorant Garamond",serif;color:var(--ink);text-shadow:0 2px 10px #000}
+.door small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;letter-spacing:.12em;color:var(--mut);text-shadow:0 1px 4px #000}
+.door.lock .cv{filter:saturate(.35) brightness(.6)}
+.door.today .cv{border-color:var(--rose);box-shadow:0 0 0 1px #ff7aa255,0 0 22px #e0284a55;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 1px #ff7aa2aa,0 0 34px #e0284a88}}
+.door.done .cv{background-color:#1c070e;border-color:#6d1f33}
+.door.done small{color:var(--rose)}
+.door.opening .cv{transform:rotateX(-104deg);box-shadow:0 18px 30px #000}
+.door.shake .cv{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.door.z{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.door.z .cv{background:#14050a var(--img) center 62%/60% no-repeat;border:1px solid #8e2340;box-shadow:inset 0 0 0 5px #0d0407,inset 0 0 0 6px #ff7aa244}
+.door.z b{font:italic 500 clamp(64px,16vw,104px)/.9 "Cormorant Garamond",serif;color:var(--blush)}
+.door.z small{position:static;font:italic 400 clamp(16px,3.6vw,20px)/1.2 "Cormorant Garamond",serif;letter-spacing:.02em;color:var(--ink)}
+.foot{text-align:center;color:var(--mut);font-size:14px;padding:6px 16px 48px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#1b070d;border:1px solid #6d1f33;color:var(--blush);padding:12px 18px;border-radius:12px;font-size:15px;max-width:min(92vw,420px);text-align:center;transition:.35s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<main class="cal">
+  <div class="grid" id="grid"></div>
+</main>
+<p class="foot it" style="font-size:19px">Her gün bir kapı. Her kapıda biraz daha ben. — Pour toi, Zehra.</p>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+#win{position:fixed;inset:0;z-index:40;background:#000c;display:grid;place-items:center;padding:12px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+#win.on{opacity:1;visibility:visible}
+.w{width:min(760px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:#050203;border:1px solid #4a1626;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px #000;transform:scale(.96);transition:transform .35s}
+#win.on .w{transform:none}
+.bar{display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 14px;background:#140509;border-bottom:1px solid #3a1420;font-size:13px;color:var(--mut);flex:none}
+.bar .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.bar span#wt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{background:none;border:0;width:44px;height:40px;font-size:22px;line-height:1;color:var(--blush)}
+.stage{position:relative;height:min(54dvh,460px);flex:none;background:#050203}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#skip{position:absolute;right:10px;bottom:8px;background:#0008;border:1px solid #3a1420;border-radius:999px;padding:6px 14px;font-size:12px;color:var(--mut);letter-spacing:.08em;min-height:32px}
+.pane{overflow-y:auto;padding:18px clamp(16px,4vw,30px) 24px;border-top:1px solid #2a0d16;-webkit-overflow-scrolling:touch}
+.pane .n{font-size:13px;letter-spacing:.14em;color:var(--mut);margin:0}
+.pane h2{font:italic 500 clamp(32px,7vw,46px)/1.05 "Cormorant Garamond",serif;color:var(--blush);margin:4px 0 10px}
+.msg{font-size:17px;line-height:1.65;margin:0;min-height:5em;white-space:pre-line}
+.msg .fr{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:21px;color:var(--rose)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts button,.tabs button,.chips button{background:transparent;border:1px solid #5a1a2b;border-radius:999px;padding:10px 18px;min-height:44px;font-size:14px;color:var(--blush)}
+.acts button:hover,.tabs button:hover,.chips button:hover{border-color:var(--rose)}
+.fade{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.fade.on{opacity:1;transform:none}
+</style>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="w">
+    <div class="bar"><span class="dot"></span><span id="wt">Advent Calendar</span><button id="wx" aria-label="Kapat">×</button></div>
+    <div class="stage"><canvas id="cv"></canvas><button id="skip">GEÇ ›</button></div>
+    <div class="pane" id="pane"></div>
+  </div>
+</div>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:6px 0 16px;scrollbar-width:none}
+.tabs button{flex:none;padding:8px 14px}
+.tabs button[aria-selected=true]{background:#5e0c1f;border-color:var(--rose);color:#fff}
+.letter{font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.55;white-space:pre-line;color:var(--ink);margin:0}
+.letter .sig{display:block;text-align:right;color:var(--rose);font-style:italic;margin-top:10px}
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.mem article,.cp{border:1px solid #3a1420;border-radius:12px;padding:14px 16px;background:#0e0408}
+.mem h3{font:italic 500 22px/1.15 "Cormorant Garamond",serif;color:var(--blush);margin:0 0 6px}
+.mem p{margin:0;font-size:15.5px;color:#e9d3da}
+.mem .k{font-size:12px;letter-spacing:.14em;color:var(--mut);display:block;margin-bottom:4px}
+.cps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;perspective:800px}
+.cp{position:relative;min-height:132px;padding:0;border:0;background:none;text-align:left}
+.cp>div{position:absolute;inset:0;border:1px dashed #8e2340;border-radius:12px;padding:14px 16px;background:#12050a;backface-visibility:hidden;transition:transform .6s;display:flex;flex-direction:column;justify-content:center}
+.cp .b{transform:rotateY(180deg);background:#2a0712;border-style:solid}
+.cp.f .a{transform:rotateY(-180deg)}.cp.f .b{transform:none}
+.cp .t{font:italic 500 21px/1.15 "Cormorant Garamond",serif;color:var(--blush)}
+.cp small{font-size:12px;color:var(--mut);letter-spacing:.1em;margin-top:6px}
+.cp .b p{margin:0;font-size:15.5px}
+.cp.used .b{opacity:.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.chips button[aria-pressed=true]{background:#5e0c1f;border-color:var(--rose);color:#fff}
+.names{position:relative;height:120px;overflow:hidden;border-top:1px solid #2a0d16;margin-top:8px}
+.names span{position:absolute;bottom:-30px;font:italic 500 22px "Cormorant Garamond",serif;color:var(--rose);animation:rise 7s linear infinite;opacity:0}
+@keyframes rise{10%{opacity:.9}100%{transform:translateY(-160px);opacity:0}}
+</style>
+
+<script>
+{
+/* ---------- İÇERİK ---------- */
+const DAYS={
+1:{fr:"Ma chérie",art:"words",t:"Bugün 1 Aralık ve bu takvimin ilk kapısını sen açtın, Zehra’m.\nYirmi dört gün boyunca her gün burada küçük bir parçamı bulacaksın: bazen bir cümle, bazen bir söz, bazen sadece seni düşündüğüm bir an. Hepsi senin için, hepsi gerçek.",f:"Bienvenue dans notre calendrier, ma chérie."},
+2:{fr:"Mon cœur",art:"hang",t:"Kalbim derken abartmıyorum. Gün içinde aklım nereye giderse gitsin, sonunda hep sana dönüyor.\nSanki kalbimin bir ucu sende, öbür ucu bende; aramızda görünmez bir ip var ve sen her çektiğinde ben gülümsüyorum.",f:"Mon cœur est à toi, sans bruit et tout entier."},
+3:{fr:"Ma belle",art:"rose",t:"Güzelim, bugün sana bir gül bırakıyorum. Solmayan, su istemeyen, her açtığında yerinde duran bir gül.\nGerçeklerini de getireceğim, söz. Ama bu, sana her baktığımda içimde açan şeyin küçük bir resmi.",f:"Tu es plus belle que toutes les roses."},
+4:{fr:"Bir tanem",art:"couple",t:"Ekrandaki iki küçük karakteri görüyor musun? Pembe olan sensin, bordo olan ben.\nAralarındaki kalp hiç düşmüyor, çünkü ikisi de onu aynı anda tutuyor. Bizimki de hep böyle olsun bir tanem: kimse tek başına taşımasın.",f:"Ensemble, toujours."},
+5:{fr:"Ma vie",art:"moon",t:"Gece uyumadan önce aklımdan geçen son şey sensin, hayatım.\nAy’a bakınca bile ‘şu an o da görüyor mu acaba’ diye düşünüyorum. Aynı gökyüzünün altında olmak bile bazen bana yetiyor.",f:"Bonne nuit d’avance, ma vie."},
+6:{fr:"Tu me manques",art:"envelope",t:"Bugün sana küçük bir mektup var, tek cümle: Seni özlüyorum.\nYanımdayken bile, iki dakika sessiz kalsan bile. Özlemenin güzel bir şey olabileceğini senden öğrendim; çünkü özlediğim şey hep geri geliyor.",f:"Tu me manques, même quand tu es là."},
+7:{fr:"Zehra’m",art:"name",txt:["ZEHRA"],t:"Adını kocaman yazdım, çünkü hayatımda küçük bir yer kaplamıyorsun.\nZ-E-H-R-A. Beş harf ama içinde koca bir dünya var. Adını söylerken sesimin değiştiğini hiç fark ettin mi?",f:"Ton prénom est mon mot préféré."},
+8:{fr:"Canımın içi",art:"coffee",t:"Bugün sana hayali bir kahve ısmarlıyorum canımın içi, tam senin sevdiğin gibi.\nKarşılıklı oturup hiçbir şey konuşmadan bile saatlerce kalabildiğimiz o rahatlığı seninle seviyorum.",f:"Un café avec toi, c’est mon endroit préféré."},
+9:{fr:"Je t’aime",art:"inf",t:"Sonsuzluk işareti iki ilmekten oluşur ve hiç kopmadan birbirine döner.\nBiz de öyleyiz bence: farklıyız ama hep birbirimize çıkıyoruz. Bugün de, yarın da, bu işaret kadar uzun.",f:"Je t’aime, Zehra. À l’infini."},
+10:{fr:"Ma princesse",art:"lock",t:"Prensesim, kalbimin anahtarı sende.\nKaybetmenden korkmuyorum, çünkü o anahtar zaten başka hiçbir kapıyı açmıyor. İstediğin zaman gir, istediğin kadar kal.",f:"La clé de mon cœur ne quitte jamais ta poche."},
+11:{fr:"Kalbim",art:"beat",t:"Bu kalp atıyor, görüyor musun?\nSaydım: seni düşündüğümde biraz hızlanıyor. Bilimsel bir açıklaması yok ama ben ölçtüm, emin olabilirsin.",f:"Mon cœur bat plus vite quand tu souris."},
+12:{fr:"Paris, un jour",art:"eiffel",t:"Bir gün seninle Paris’te yürümek istiyorum.\nBu Fransızca kelimeleri bana sen sevdirdin; şimdi onları yerinde, Seine kıyısında, elinde sıcak bir şeyle, yanında ben varken söylemek istiyorum.",f:"On ira, ma chérie. C’est une promesse."},
+13:{fr:"Bon pour un câlin",art:"nheart",t:"Bugünün sürprizi bir kupon: sınırsız sarılma hakkı.\nSon kullanma tarihi yok. Bozdurmak için ‘sarıl bana’ demen yeterli. Gece yarısı da geçerli, kötü bir günde de, sebepsiz bir salı öğleden sonrasında da.",f:"Valable pour toujours, ma belle."},
+14:{fr:"Aşkım",art:"hang",v:1,t:"Aşkım, sana söylemediğim küçük bir şey: telefonumda adını görünce hâlâ heyecanlanıyorum.\nZamanla alışırım sandım, alışmadım. Umarım hiç alışmam.",f:"Mon amour, tu es ma surprise de chaque jour."},
+15:{fr:"Merci",art:"rose",v:1,t:"Bugün teşekkür günü.\nSabrın için, gülüşün için, beni dinlediğin için, kötü günlerimde de yanımda kaldığın için. Bunları belki sık söylemiyorum, ama her birini fark ediyorum.",f:"Merci d’être toi, ma chérie."},
+16:{fr:"Danse avec moi",art:"couple",v:1,t:"Müzik çalmasa da seninle mutfakta dans edebilirim.\nAyağına basarsam affet ama elimi bırakma. Hayat bazen hızlı, bazen yavaş çalıyor; ben her ritimde seninle olmak istiyorum.",f:"Danse avec moi, ma belle."},
+17:{fr:"Un vœu",art:"moon",v:1,t:"Bir yıldız kaydığını görsem dileğim belli: sen hep gülümse.\nGerisini birlikte hallederiz. Senin mutluluğun benim en büyük dileğim, Zehra’m.",f:"Mon vœu, c’est toi."},
+18:{fr:"Un secret",art:"envelope",v:1,t:"Sana bir sır vereyim mi?\nBu takvimi hazırlarken her mesajdan önce bir süre durup seni düşündüm. Bazı cümleleri defalarca sildim, çünkü sana yetecek kelimeyi bulamadım. Burada bulabildiğim en iyileri var.",f:"Le reste, je te le dirai à l’oreille."},
+19:{fr:"Toutes les langues",art:"words",v:1,t:"Seni seviyorum’u her dilde söylemeyi öğrenmek istiyorum: je t’aime, ti amo, ich liebe dich, te quiero…\nAma hangi dilde söylersem söyleyeyim anlamı tek: sen. Kalbim zaten senin dilini konuşuyor.",f:"Dans toutes les langues, c’est toi."},
+20:{fr:"Il neige",art:"snow",t:"Kış geldi güzelim.\nSoğuk günlerde ellerini cebime sokmanı, battaniyenin yarısını bana bırakmamanı bile seviyorum. Bu kış da seninle ısınacağım.",f:"Il neige dehors, mais il fait chaud près de toi."},
+21:{fr:"Hayatım",art:"nheart",v:1,t:"Hayatım derken gerçekten hayatımı kastediyorum.\nSen gelmeden önce de yaşıyordum, ama renkler bu kadar net değildi. Şimdi sıradan bir gün bile güzel, çünkü içinde sen varsın.",f:"Ma vie porte ton prénom."},
+22:{fr:"Promesses",art:"inf",v:1,t:"Sana birkaç söz: seni dinleyeceğim. Kızsam da kırmayacağım. Sevindiğinde seninle zıplayacağım, üzüldüğünde yanına oturacağım.\nMükemmel olmayabilirim ama denemeyi hiç bırakmayacağım.",f:"Je te le promets."},
+23:{fr:"Demain",art:"beat",v:1,t:"Yarın son kapı.\nAma bu takvim bitince sana olan cümlelerim bitmeyecek, sadece başka yerlere taşınacak: mesajlarıma, sesime, gözlerime. Bir gün kaldı, mon cœur.",f:"Encore un jour. Puis toute une vie."},
+24:{fr:"Le jour J",art:"name",txt:["JE","T'AIME"],fx:1,t:"Ve son kapı, Zehra’m.\nYirmi dört gün boyunca sana küçük küçük söyledim; bugün bir kerede söyleyeyim: Seni seviyorum. Bütün kusurlarımla, bütün kalbimle.\nBu takvim bitiyor ama biz değil. Şimdi Z bölmesine bak, orada seni bir şey daha bekliyor.",f:"Je t’aime, pour toujours."}
+};
+const LETTER_TR=`Zehra’m,
+
+Bu mektubu yazarken birkaç kez durdum, çünkü sana söylemek istediğim her şeyi tek bir sayfaya sığdırmanın imkânsız olduğunu fark ettim. Yine de deneyeceğim; sen bunu bir başlangıç say.
+
+Sen hayatıma girdiğinden beri bazı şeyler sessizce değişti. Sabah telefonuma baktığımda ilk aradığım isim sen oldun. Güzel bir şey olunca ilk sana anlatmak istedim, canım sıkılınca ilk senin sesini duymak istedim. Fark etmeden, en güvendiğim yer oldun.
+
+Seni seviyorum, ama bu kelime bazen bana küçük geliyor. Çünkü sevmek sadece güzel günlerde yan yana olmak değil; yorulduğunda sabretmek, sustuğunda anlamak, güldüğünde o kahkahaya ortak olmak demek. Ben bunların hepsini seninle istiyorum.
+
+Bazen yanlış kelimeler seçeceğim, bazen geç kalacağım, belki bazen seni üzecek kadar düşüncesiz olacağım. Ama sana söz: her seferinde dönüp elini tutacağım ve yeniden deneyeceğim. Çünkü sen, uğruna yeniden denemeye değecek tek kişisin.
+
+Bu takvimi, yirmi dört gün boyunca her sabah sana küçük bir mutluluk bırakmak için hazırladım. Asıl dileğim ise takvim bittiğinde de her günün içinde benden bir parça bulman.
+
+Bir tanem, güzelim, canımın içi… Hangi isimle seslenirsem seslenelim, hepsi aynı yere çıkıyor: sana.
+
+Seni çok seviyorum.`;
+const LETTER_FR=`Ma chérie,
+
+Il y a des choses qui sonnent plus doux en français, alors aujourd’hui je t’écris dans cette langue.
+
+Tu es mon endroit préféré au monde. Quand tu souris, tout devient simple. Quand tu es loin, même les jours de soleil me paraissent un peu gris.
+
+Je t’aime pour ta douceur, pour ta force, pour ta façon de me regarder comme si j’étais quelqu’un de bien. Grâce à toi, j’ai envie de le devenir un peu plus chaque jour.
+
+Ce calendrier se termine, mais notre petit monde, lui, ne fait que commencer.
+
+Je t’aime, mon cœur. Aujourd’hui, demain, et tous les jours d’après.`;
+const SIGN="— Emir";
+const ANILAR=[
+["İlk mesaj","Her şeyin başladığı o küçük mesaj. O an bunun hayatımın en güzel hikâyesinin ilk cümlesi olacağını bilmiyordum."],
+["İlk buluşma","Seni karşımda gördüğüm ilk an. Ne söylediğimi hatırlamıyorum ama nasıl hissettiğimi hiç unutmadım."],
+["İlk ‘seni seviyorum’","Söylemeden önce içimden kaç kez tekrar ettim, bilemezsin. Söyledikten sonra ise hiç susmak istemedim."],
+["Gece yarısı konuşmaları","‘Hadi artık uyuyalım’ deyip bir saat daha konuştuğumuz geceler. En sevdiğim saatler onlar."],
+["Bizim şakalarımız","Kimsenin anlamadığı, sadece ikimizin güldüğü o şeyler. Bizim gizli dilimiz."],
+["Bundan sonrası","Henüz yaşamadığımız anılar: birlikte göreceğimiz şehirler, pişireceğimiz yemekler, gülüp geçeceğimiz dertler. En güzelleri daha önümüzde."]];
+const BONS=[
+["Bon pour un câlin illimité","Sınırsız sarılma. Ne zaman istersen, ne kadar istersen."],
+["Bon pour un dîner aux chandelles","Mum ışığında bir akşam yemeği. Ben hazırlıyorum, sen sadece gel."],
+["Bon pour une journée rien qu’à toi","Bütün bir gün sadece senin. Telefon yok, plan yok, sadece biz."],
+["Bon pour le film de ton choix","Film seçimi tamamen senin. İtiraz etmek yok, söz."],
+["Bon pour un pardon immédiat","Küçük bir tartışmayı tek kelimeyle anında bitirme hakkı."],
+["Bon pour une surprise","Ne olduğunu bilmediğin bir sürpriz. Zamanını ben seçeceğim."]];
+const WORDS=["Je t'aime","Seni seviyorum","Mon amour","Zehra'm","Ma cherie","Bir tanem","Mon coeur","Askim","Ma vie","Hayatim","Ma belle","Kalbim","Ma princesse","Guzelim","Ti amo","Ich liebe dich","Te quiero","Canimin ici","Tu me manques"];
+
+/* ---------- KAYIT ---------- */
+const KEY="zehra-advent-v1";
+let S={o:[],z:0,u:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.o))S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const preview=location.hash==="#onizleme";
+const now=new Date(),M=now.getMonth(),D=now.getDate();
+const open=n=>preview||(M===11&&D>=n)||M===0;
+
+/* ---------- GLİF MOTORU ---------- */
+const PAL=[{m:"#e0284a",e:"#8e0f2c",l:"#b5133f",r:"#ff7aa2",b:"#5e0c1f",g:"#e8c9a0"},
+{m:"#c2185b",e:"#6d0f2e",l:"#e0284a",r:"#ffb3c8",b:"#4a0a1a",g:"#f3d9b1"},
+{m:"#ff4d6d",e:"#9b1235",l:"#8e0f2c",r:"#ff8fab",b:"#6d0f24",g:"#e8c9a0"}];
+const PZ={m:"#ff7aa2",e:"#b5133f",l:"#e0284a",r:"#ffc2d4",b:"#3a0612",g:"#f6e2c6"};
+const hash=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
+const hv=(x,y)=>{const a=x*x+y*y-1;return a*a*a-x*x*y*y*y};
+const cl=v=>v<0?0:v>1?1:v, ez=v=>{v=cl(v);return v*v*(3-2*v)}, lerp=(a,b,q)=>a+(b-a)*q;
+const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,q=cl(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy));return Math.hypot(px-ax-q*dx,py-ay-q*dy)};
+const SEQ="==#===-==#=====#==-";
+const FONT={Z:["#####","    #","   # ","  #  "," #   ","#    ","#####"],E:["#####","#    ","#    ","#### ","#    ","#    ","#####"],H:["#   #","#   #","#   #","#####","#   #","#   #","#   #"],R:["#### ","#   #","#   #","#### ","# #  ","#  # ","#   #"],A:[" ### ","#   #","#   #","#####","#   #","#   #","#   #"],J:["  ###","   # ","   # ","   # ","#  # ","#  # "," ##  "],T:["#####","  #  ","  #  ","  #  ","  #  ","  #  ","  #  "],I:[" ### ","  #  ","  #  ","  #  ","  #  ","  #  "," ### "],M:["#   #","## ##","# # #","# # #","#   #","#   #","#   #"],"'":["  #  ","  #  "," #   ","     ","     ","     ","     "]};
+let WS="",WC=[];
+{const cs=["#ff3b5c","#ffb3c8","#d81b4a","#ff7aa2"];WORDS.forEach((w,k)=>{const s=w+"  ";WS+=s;for(let q=0;q<s.length;q++)WC.push(cs[k%4])})}
+
+const ART={
+words(x,y,i,j){if(hv(x/1.02,y/1.02+.14)>0)return null;const k=(i+j*17)%WS.length,c=WS[k];return c===" "?null:[c,WC[k]]},
+nheart(x,y,i,j,t,h,o){const p=.9*(1+.05*Math.sin(t*3));const v=hv(x/p,y/p+.14);
+ if(o.z){const r=Math.hypot(x,y);if(Math.abs(r-1.06)<.05&&y>-1.05){const S2="ZEHRA'M * MON COEUR * MA VIE * ";const a=(Math.atan2(y,x)+t*.5)/6.2832;const idx=Math.floor((a-Math.floor(a))*o.oc);const c=S2[idx%S2.length];return c===" "?null:[c,"#ffc2d4"]}}
+ if(v>0)return null;return ["ZEHRA"[(i+j*2)%5],v>-.05?"#ffb3c8":y>.3?"#ff2d55":"#c4123f"]},
+hang(x,y,i,j,t,h,o){const sw=.05*Math.sin(t*1.8);
+ if(segD(x,y,-.95,1.05,-.35+sw,.08)<.03||segD(x,y,.95,1.05,.35+sw,.08)<.03)return["o","#f4dbe4"];
+ for(const c of[-.36,.36]){const X=(x-c-sw)/.33,Y=(y+.3)/.33+.14,v=hv(X,Y);if(v<=0){if(v>-.08)return["#","#f4dbe4"];return c<0?["=",o.v?"#ff7aa2":"#e0284a"]:["z",o.v?"#e0284a":"#ff8fab"]}}return null},
+rose(x,y,i,j,t,h,o){const X=x,Y=y-.32,r=Math.hypot(X,Y),th=Math.atan2(Y,X),R=.44*(.78+.22*Math.cos(5*th+.5*Math.sin(t)));
+ if(r<R){const sp=Math.sin(r*28-th*3+t*.8);return[sp>.2?"@":sp>-.4?"%":".",r<R*.45?(o.v?"#ffc2d4":"#ff2d55"):sp>0?(o.v?"#ff7aa2":"#d1123f"):"#8e0f2c"]}
+ if(y<-.1&&y>-.95&&Math.abs(x-.05*Math.sin(y*4))<.03)return["|","#6f9a7a"];
+ for(const[cx,cy,s]of[[.2,-.5,1],[-.18,-.72,-1]]){const lx=x-cx,ly=y-cy,u=lx*.8+ly*.6*s,w=-lx*.6*s+ly*.8;if((u/.2)**2+(w/.075)**2<1)return["~","#5d8a6b"]}return null},
+couple(x,y,i,j,t,h,o){const amp=o.v?.09:.04;const hb=.53+.06*Math.sin(t*2);
+ if(hv(x/.17,(y-hb)/.17+.14)<=0)return["#","#ff2d55"];
+ if(y<-.72&&y>-.79&&Math.abs(x)<1)return["_","#6d1f33"];
+ for(const s of[-1,1]){const lean=amp*Math.sin(t*(o.v?2.4:1.4))*(y+.9)*(-s);const cx=.42*s+lean,lx=x-cx;
+  if(Math.hypot(lx,y-.3)<.17){if(Math.hypot(Math.abs(lx)-.06,y-.34)<.03)return["^","#ffffff"];if(Math.hypot(lx,y-.24)<.03)return["u","#ffffff"];return[s<0?"z":"e",s<0?"#ffb3c8":"#e0284a"]}
+  if((lx/.24)**2+((y+.36)/.37)**2<1&&y<.12)return["=",s<0?"#ff7aa2":"#a3163d"];
+  if(segD(x,y,cx-.14*s,.02,.1*s,hb-.08)<.028)return[s<0?"/":"\\","#f4dbe4"]}return null},
+moon(x,y,i,j,t,h,o){if(Math.hypot(x-.15,y-.25)<.5&&Math.hypot(x-.36,y-.4)>.44)return[")","#f6e2c6"];
+ if(o.v){const p=((t*.45)%1.8)-.9;if(segD(x,y,p,.7-p*.4,p-.32,.7-(p-.32)*.4)<.025)return["-","#ffffff"]}
+ if(h>.955&&Math.sin(t*2.5+h*90)>-.2)return[h>.985?"*":"+",h>.975?"#ffd6e2":"#b88e9c"];return null},
+envelope(x,y,i,j,t,h,o){const yy=y+.05;if(Math.abs(x)>.88||Math.abs(yy)>.58)return null;const p=1+.08*Math.sin(t*3);
+ if(hv(x/(.17*p),(y+.12)/(.17*p)+.14)<=0)return["#","#e0284a"];
+ if(Math.abs(x)>.84||Math.abs(yy)>.54)return["#","#e8c9a0"];
+ if(segD(x,y,-.88,.48,0,-.1)<.03)return["\\","#e8c9a0"];if(segD(x,y,.88,.48,0,-.1)<.03)return["/","#e8c9a0"];
+ return h>.7?[".","#5a2a35"]:null},
+name(x,y,i,j,t,h,o){const L=o.txt,rows=L.length*9-2;const rr=j-o.cj+Math.floor(rows/2);
+ if(rr>=0&&rr<rows){const li=Math.floor(rr/9),fy=rr%9;const tx=L[li];if(tx&&fy<7){const w=tx.length*6-1,sx=Math.max(1,Math.min(2,(o.fc-4)/w)),rel=i-o.ci+w*sx/2,fx=Math.floor(rel/sx);if(rel>=0&&fx>=0&&fx<w){const c=tx[Math.floor(fx/6)],px=fx%6;if(px<5&&FONT[c]&&FONT[c][fy][px]==="#"){const sh=Math.sin(fx*.35-t*3)>.55;return[fy===0||fy===6?"=":"#",sh?"#ffe1ea":fy<3?"#ff2d55":"#d1123f"]}}}}
+ if(o.fx){const C=[[-.75,.82,"#ff2d55"],[.75,.82,"#ffc2d4"],[0,.95,"#e8c9a0"],[-.62,-.88,"#ff7aa2"],[.62,-.88,"#e0284a"]];for(let k=0;k<C.length;k++){const ph=(t*.45+k*.21)%1,r=Math.hypot(x-C[k][0],y-C[k][1]);if(ph<.85&&Math.abs(r-ph*.42)<.03&&h>.3)return["*",C[k][2]]}}
+ if(h>.975&&Math.sin(t*3+h*60)>.4)return["*","#ffd6e2"];return null},
+coffee(x,y,i,j,t){if(hv((x+.1)/.13,(y+.3)/.13+.14)<=0&&y<0)return["=","#ffc2d4"];
+ if(x>-.5&&x<.3&&y>-.65&&y<.05&&(y>-.45||((x+.1)/.4)**2+((y+.45)/.2)**2<1))return y>-.03?["~","#e8c9a0"]:["#","#b5133f"];
+ const hr=Math.hypot(x-.33,y+.27);if(hr>.1&&hr<.17&&x>.3)return["o","#b5133f"];
+ if(y>-.76&&y<-.69&&Math.abs(x+.1)<.65)return["=","#7d0f26"];
+ for(let k=0;k<3;k++){if(y>.12&&y<.82&&Math.abs(x-(-.3+.2*k+.07*Math.sin(y*7-t*3+k)))<.028)return[")",y>.6?"#6b4a55":"#c9a1ad"]}return null},
+inf(x,y,i,j,t,h,o){const a=.86,th=t*1.1,sn=Math.sin(th),d=1+sn*sn,X=a*Math.cos(th)/d,Y=a*sn*Math.cos(th)/d;
+ if(Math.hypot(x-X,y-Y)<.07)return["@","#ffffff"];
+ if(Math.hypot(x+.5,y)<.05)return["Z","#ffffff"];if(Math.hypot(x-.5,y)<.05)return["E","#ffffff"];
+ const f=(x*x+y*y)**2-a*a*(x*x-y*y);if(Math.abs(f)<.035)return["o",x<0?"#ff2d55":(o.v?"#e8c9a0":"#ff8fab")];
+ if(h>.975)return["+","#6b4a55"];return null},
+lock(x,y,i,j,t){const r=Math.hypot(x,y-.22);if(r>.22&&r<.31&&y>.22)return["O","#e8c9a0"];if(Math.abs(x)>.22&&Math.abs(x)<.31&&y>-.02&&y<=.22)return["O","#e8c9a0"];
+ if(hv(x/.55,(y+.32)/.55+.14)<=0){if(Math.hypot(x,y+.2)<.075||(Math.abs(x)<.03&&y<-.2&&y>-.44))return null;return["#",y>-.3?"#e0284a":"#a3163d"]}
+ if(Math.random()<.002)return["*","#ffd6e2"];return null},
+beat(x,y,i,j,t,h,o){const ph=(t*1.15)%1,amp=Math.exp(-ph*12)+.6*Math.exp(-(((ph-.25)*14)**2)),p=.68*(1+.14*amp);
+ const v=hv(x/p,(y-.1)/p+.14);if(v<=0)return[v>-.06?"#":"=",v>-.06?"#ffb3c8":(y>.4?"#ff2d55":(o.v?"#ff7aa2":"#c4123f"))];
+ const u=((x*.6-t*.5)%1+1)%1,ey=-.82+.3*Math.exp(-(((u-.5)*28)**2))-.1*Math.exp(-(((u-.56)*28)**2));if(Math.abs(y-ey)<.035)return["-","#ff7aa2"];return null},
+eiffel(x,y,i,j,t,h){if(y>.97||y<-.95){return null}if(y>.84&&Math.abs(x)<.02)return["|","#e8c9a0"];
+ const yy=(.95-y)/1.9,w=.03+.6*yy**2.3;
+ if(Math.abs(y+.55)<.03&&Math.abs(x)<w+.05||Math.abs(y-.08)<.025&&Math.abs(x)<w+.05)return["=","#e8c9a0"];
+ if(Math.abs(x)>w){return h>.982&&Math.sin(t*2+h*70)>0?["*","#ffb3c8"]:null}
+ if(y<-.6){const ah=(y+.95)/.35;if(Math.abs(x)<.32*Math.sqrt(Math.max(0,1-ah*ah)))return null}
+ return[(i+j)%2?"/":"\\",yy<.35?"#ffc2d4":"#ff7aa2"]},
+snow(x,y,i,j,t){const f=hash(i,7),yy=1-((t*(.22+.3*f)+f*3)%2.2);if(hash(i,3)>.45&&Math.abs(y-yy)<.04)return["*","#fff4f7"];
+ const hp=1+.06*Math.sin(t*3);if(hv(x/(.24*hp),(y+.36)/(.24*hp)+.14)<=0)return["=","#e0284a"];
+ const g=-.68+.08*Math.cos(x*4);if(y<g)return y<g-.14?["=","#b88e9c"]:["#","#f1d6de"];return null}
+};
+
+function Engine(cv,mode){
+ const ctx=cv.getContext("2d");let W=0,H=0,fs=10,cw=6,ch=10,cols=0,rows=0,s=1,raf=0,t0=0,last=0,run=false,parts=[],burst=false,cfg={art:"words"},pal=PAL[0],ready=null,fired=false,tPrev=0;
+ const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function size(){const r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;const dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr|0;cv.height=H*dpr|0;ctx.setTransform(dpr,0,0,dpr,0,0);
+  fs=Math.max(7.5,Math.min(13,W/60/.6));cw=fs*.6;ch=fs*1.02;cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);s=Math.min(W,H*1.05)/2.7;
+  ctx.font=`600 ${fs}px Menlo,Consolas,"Courier New",monospace`;ctx.textAlign="center";ctx.textBaseline="middle";if(!run)draw(tPrev)}
+ const ro=new ResizeObserver(size);ro.observe(cv);
+ function gift(px,py,i,j,h,k,cy){const x=px/k,y=(py-cy)/k+.125;const bx=Math.abs(x)-.26,by=y-.62,e=(bx/.22)**2+(by/.15)**2;
+  const v=hv(x,y);if(v>0)return null;if(e>.45&&e<1.05)return["o",pal.g];if(Math.abs(x)<.06)return["|",pal.g];if(v>-.06)return["#",pal.e];return[SEQ[(i+j*3)%SEQ.length],j%5===0?pal.e:pal.m]}
+ function cell(px,py,i,j,t,h,G){
+  if(mode==="hero"){if(h>t/1.4)return null;return gift(px,py,i,j,h,G.k*(1+.03*Math.sin(t*2.4)),0)}
+  const k=G.k,cy=0;
+  if(t>3.6){const top=G.fb+(G.ft-G.fb)*ez((t-3.6)/.9);if(Math.abs(px)<G.fw-.04&&py>G.fb+.04&&py<top-.04){if(t>4.5&&h<(t-4.5)/1.1){const a=G.a;return ART[cfg.art](px/a,(py-G.fcy)/a,i,j,t,h,G.o)}return null}}
+  if(t<2.4)return h<t/1.3?gift(px,py,i,j,h,k*(t>1.5&&t<2.4?1+.05*Math.sin((t-1.5)*14):1),cy):null;
+  const p=(t-2.4)/1;
+  const q=ez((t-3.4)/1),kb=lerp(k,.42,q),cyb=lerp(cy,G.fb-.0945,q);{const x=px/kb,y=(py-cyb)/kb+.125;if(y<=.35&&hv(x,y)<=0){if(Math.abs(x)<.06)return["|",pal.g];return j%4===0?["#",pal.g]:[SEQ[(i+j*3+((t*5)|0))%SEQ.length],pal.b==="#5e0c1f"?"#8e1a36":pal.b]}}
+  if(p<2.2&&!(p>1&&h<(p-1))){const dx=.35*ez(Math.min(p,1))+.6*Math.max(0,p-1),dy=.55*ez(Math.min(p,1))+.5*Math.max(0,p-1);
+   let x=(px+dx)/k,y=(py-dy-cy)/k+.125;if(x<=0&&y>.35&&hv(x,y)<=0)return[Math.abs(x)<.06?"|":SEQ[(i+j)%SEQ.length],Math.abs(x)<.06?pal.g:pal.l];
+   x=(px-dx)/k;if(x>=0&&y>.35&&hv(x,y)<=0)return[Math.abs(x)<.06?"|":SEQ[(i+j*2)%SEQ.length],Math.abs(x)<.06?pal.g:pal.r]}
+  if(t<4.6&&!(t>3.7&&h<(t-3.7)/.8)){const w=.38*ez(Math.min(p,1)),a=Math.abs(px)-1.22;if(a>0&&a<w&&Math.abs(py)<1.05-a*.5)return[":.:-:"[(i+j)%5],"#7a3346"]}
+  return null}
+ function geom(){const vh=H/(2*s),vw=W/(2*s);if(mode==="hero")return{k:Math.min(.95,vh*.72,vw*.78)};
+  const boxY=-vh+.38,fb=boxY+.3,ft=vh-.1,fw=Math.min(1.15,vw-.08),fcy=(fb+ft)/2,a=Math.min(fw,(ft-fb)/2)*.9,k=Math.min(.95,vh*.72,vw*.8);
+  const o=Object.assign({},cfg,{ci:Math.round(W/2/cw-.5),cj:Math.round((H/2-fcy*s)/ch-.5),fc:2*fw*s/cw,oc:Math.max(24,Math.round(6.2832*1.06*a*s/cw/1.7))});return{vh,vw,fb,ft,fw,fcy,a,k,o}}
+ function draw(t){tPrev=t;if(!W)return;ctx.fillStyle="#050203";ctx.fillRect(0,0,W,H);const G=geom(),B=new Map();
+  for(let j=0;j<rows;j++){const y=j*ch+ch/2,py=(H/2-y)/s;for(let i=0;i<cols;i++){const x=i*cw+cw/2,px=(x-W/2)/s,h=hash(i,j);let r=cell(px,py,i,j,t,h,G);
+   if(!r&&h>.993&&Math.sin(t*2+h*400)>-.3)r=[h>.997?"*":".","#7d5562"];if(r){let a=B.get(r[1]);if(!a){a=[];B.set(r[1],a)}a.push(x,y,r[0])}}}
+  for(const[c,a]of B){ctx.fillStyle=c;for(let q=0;q<a.length;q+=3)ctx.fillText(a[q+2],a[q],a[q+1])}
+  if(mode!=="hero"){
+   if(t>1.5&&!burst){burst=true;for(let n=0;n<70;n++){const an=Math.random()*6.283,sp=.9+Math.random()*1.6;parts.push({x:Math.cos(an)*.8*G.k,y:Math.sin(an)*.8*G.k,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp+.4,l:1+Math.random()*.6,c:"*+.o"[n%4],k:[pal.g,pal.r,"#ffffff",pal.m][n%4]})}}
+   const dt=Math.min(.05,t-(draw.lt||t));draw.lt=t;
+   for(const p of parts){p.l-=dt;p.vy-=1.4*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l>0){ctx.fillStyle=p.k;ctx.globalAlpha=cl(p.l);ctx.fillText(p.c,Math.round((W/2+p.x*s)/cw)*cw,Math.round((H/2-p.y*s)/ch)*ch)}}
+   ctx.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+   if(t>3.6){const top=G.fb+(G.ft-G.fb)*ez((t-3.6)/.9),X0=W/2-G.fw*s,X1=W/2+G.fw*s,Y0=H/2-top*s,Y1=H/2-G.fb*s;
+    ctx.strokeStyle=pal===PZ?"#ffc2d4":"#ff7aa2";ctx.lineWidth=3;ctx.shadowColor="#e0284a";ctx.shadowBlur=12;ctx.strokeRect(X0,Y0,X1-X0,Y1-Y0);ctx.shadowBlur=0;
+    ctx.lineWidth=1;ctx.strokeStyle="#ffd6e2";ctx.strokeRect(X0+6,Y0+6,X1-X0-12,Math.max(0,Y1-Y0-12))}
+   if(t>5.4&&!fired){fired=true;ready&&ready()}}}
+ function loop(n){raf=requestAnimationFrame(loop);if(n-last<33)return;last=n;draw((n-t0)/1000)}
+ return{play(c,p,cb){cfg=c;pal=p;ready=cb;fired=false;burst=false;parts=[];draw.lt=0;size();t0=performance.now()-(red?6000:0);this.start()},
+  set(c){cfg=Object.assign({},cfg,c)},skip(){if(performance.now()-t0<5500)t0=performance.now()-5500},
+  start(){if(run)return;run=true;last=0;if(!t0)t0=performance.now();raf=requestAnimationFrame(loop)},stop(){run=false;cancelAnimationFrame(raf)},pal(p){pal=p}}}
+
+/* ---------- KAPILAR ---------- */
+function heartImg(c1,c2){const c=document.createElement("canvas");c.width=160;c.height=150;const x=c.getContext("2d");x.font="700 9px Menlo,monospace";x.textAlign="center";x.textBaseline="middle";
+ for(let j=0;j<22;j++)for(let i=0;i<30;i++){const X=(i-14.5)/12,Y=(10.5-j)/9.5+.15;const v=hv(X,Y);if(v<=0){x.fillStyle=Math.abs(X)<.07?"#e8c9a0":v>-.06?c2:c1;x.fillText(Math.abs(X)<.07?"|":SEQ[(i+j*3)%SEQ.length],i*5.4+2,j*6.8+4)}}return c.toDataURL()}
+const IMG={a:heartImg("#5a1426","#3a0a16"),b:heartImg("#a3163d","#d1406a"),z:heartImg("#ff7aa2","#ffc2d4")};
+const ORDER=[7,15,2,20,11,24,4,18,9,13,"Z",1,22,6,16,3,19,12,8,23,5,14,21,10,17];
+const grid=document.getElementById("grid");
+function render(){grid.innerHTML=ORDER.map(n=>{if(n==="Z")return`<button class="door z${S.z?" done":""}" data-d="Z" style="--img:url(${IMG.z})" aria-label="Z — Notre petit monde"><span class="in">♥</span><span class="cv"><b>Z</b><small>Notre petit monde</small></span></button>`;
+ const o=open(n),d=S.o.includes(n),td=!d&&o&&M===11&&D===n;return`<button class="door${o?"":" lock"}${d?" done":""}${td?" today":""}" data-d="${n}" style="--img:url(${o?IMG.b:IMG.a})" aria-label="${n}. gün${d?", açıldı":o?"":", henüz kilitli"}"><span class="in">♥</span><span class="cv"><b>${n}</b><small>${d?"♥ açıldı":o?(td?"bugün":"aç"):"bientôt"}</small></span></button>`}).join("");
+ const av=Array.from({length:24},(_,k)=>k+1).filter(open).length;document.getElementById("meta").innerHTML=`<b>${S.o.length}</b> kapı açıldı · ${av} / 24 kapı seni bekliyor`}
+render();
+const toast=document.getElementById("toast");let tt=0;
+function say(m){toast.textContent=m;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),2600)}
+grid.addEventListener("click",e=>{const b=e.target.closest(".door");if(!b)return;const d=b.dataset.d==="Z"?"Z":+b.dataset.d;
+ if(d!=="Z"&&!open(d)){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");const diff=M===11?d-D:0;say(diff>0?`Sabır, mon cœur… bu kapı ${diff} gün sonra açılacak.`:"Bu kapılar 1 Aralık’ta açılmaya başlar, ma chérie.");return}
+ b.classList.add("opening");setTimeout(()=>{openWin(d);b.classList.remove("opening")},520)});
+
+/* ---------- PENCERE ---------- */
+const win=document.getElementById("win"),pane=document.getElementById("pane"),wt=document.getElementById("wt");
+const eng=Engine(document.getElementById("cv"),"story");let typer=0,cur=null;
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+function openWin(d){cur=d;win.classList.add("on");document.body.style.overflow="hidden";hero.stop();
+ if(d==="Z"){wt.textContent="Advent Calendar — Z · Notre petit monde";pane.innerHTML=zPane();bindZ();eng.play({art:"nheart",z:1},PZ,()=>pane.querySelector(".fade").classList.add("on"));if(!S.z){S.z=1;save();render()}}
+ else{const c=DAYS[d];wt.textContent=`Advent Calendar — Jour ${d}`;
+  pane.innerHTML=`<p class="n">JOUR ${d} · ${d} ARALIK</p><h2>${esc(c.fr)}</h2><p class="msg" id="msg" aria-live="polite"></p><div class="acts fade"><button id="again">Tekrar izle</button><button id="next">${d<24?"Takvime dön":"Z bölmesine git ♥"}</button></div>`;
+  eng.play({art:c.art,v:c.v,txt:c.txt,fx:c.fx},PAL[d%3],()=>type(c));
+  if(!preview&&!S.o.includes(d)){S.o.push(d);save();render()}
+  pane.querySelector("#again").onclick=()=>openWin(d);pane.querySelector("#next").onclick=()=>{closeWin();if(d===24)setTimeout(()=>openWin("Z"),420)}}
+ setTimeout(()=>document.getElementById("wx").focus(),50)}
+function type(c){const el=document.getElementById("msg");if(!el)return;const full=c.t;let n=0;clearInterval(typer);
+ const fin=()=>{clearInterval(typer);el.innerHTML=esc(full)+`<br><br><span class="fr">${esc(c.f)}</span>`;pane.querySelector(".acts").classList.add("on")};
+ el.onclick=fin;typer=setInterval(()=>{n+=2;if(n>=full.length)return fin();el.textContent=full.slice(0,n)},28)}
+function closeWin(){win.classList.remove("on");eng.stop();clearInterval(typer);document.body.style.overflow="";hero.start()}
+document.getElementById("wx").onclick=closeWin;
+document.getElementById("skip").onclick=()=>eng.skip();
+document.getElementById("cv").addEventListener("click",()=>eng.skip());
+win.addEventListener("click",e=>{if(e.target===win)closeWin()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&win.classList.contains("on"))closeWin()});
+
+/* ---------- Z BÖLMESİ ---------- */
+function zPane(){return`<div class="fade"><p class="n">LA SURPRISE LA PLUS SPÉCIALE</p><h2>Z — Notre petit monde</h2>
+<div class="tabs" role="tablist">${["Lettre","En français","Kalbimiz","Anılarımız","Sürprizler"].map((t,k)=>`<button role="tab" aria-selected="${k?"false":"true"}" data-t="${k}">${t}</button>`).join("")}</div>
+<section data-p="0"><p class="letter">${esc(LETTER_TR)}<span class="sig">${SIGN}</span></p></section>
+<section data-p="1" hidden><p class="letter">${esc(LETTER_FR)}<span class="sig">Ton ${SIGN.replace("— ","")}</span></p></section>
+<section data-p="2" hidden><p class="letter" style="font-size:19px">Yukarıdaki kalp senin adınla atıyor. Her harfi Z-E-H-R-A.</p><div class="chips">${[["nheart","Adınla kalp"],["words","Bütün dillerde"],["name","ZEHRA"],["inf","Z ∞ E"]].map((c,k)=>`<button data-a="${c[0]}" aria-pressed="${k?"false":"true"}">${c[1]}</button>`).join("")}</div>
+<div class="names" aria-hidden="true">${["Zehra’m","Mon amour","Bir tanem","Ma chérie","Kalbim","Ma vie","Güzelim","Mon cœur","Aşkım","Ma princesse","Hayatım","Canımın içi"].map((w,k)=>`<span style="left:${(k*29)%86}%;animation-delay:${k*.6}s">${w}</span>`).join("")}</div></section>
+<section data-p="3" hidden><div class="mem">${ANILAR.map((a,k)=>`<article><span class="k">SOUVENIR ${k+1}</span><h3>${esc(a[0])}</h3><p>${esc(a[1])}</p></article>`).join("")}</div></section>
+<section data-p="4" hidden><p class="letter" style="font-size:19px;margin-bottom:12px">Bons d’amour — çevirmek için dokun, bozdurmak için bana göster.</p><div class="cps">${BONS.map((b,k)=>`<button class="cp${S.u.includes(k)?" used f":""}" data-c="${k}"><div class="a"><span class="t">${esc(b[0])}</span><small>BON N° ${k+1} · DOKUN</small></div><div class="b"><p>${esc(b[1])}</p><small>${S.u.includes(k)?"KULLANILDI ♥":"SÜRESİZ GEÇERLİ"}</small></div></button>`).join("")}</div></section></div>`}
+function bindZ(){const tabs=pane.querySelectorAll("[role=tab]");tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute("aria-selected",x===b));pane.querySelectorAll("section").forEach(s=>s.hidden=s.dataset.p!==b.dataset.t);if(b.dataset.t==="2")eng.set({art:"nheart",z:1})});
+ pane.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{pane.querySelectorAll(".chips button").forEach(x=>x.setAttribute("aria-pressed",x===b));eng.set({art:b.dataset.a,z:1,txt:["ZEHRA"]})});
+ pane.querySelectorAll(".cp").forEach(b=>b.onclick=()=>{b.classList.toggle("f");const k=+b.dataset.c;if(b.classList.contains("f")&&!S.u.includes(k)){S.u.push(k);save()}})}
+
+/* ---------- KAHRAMAN KALP + GİRİŞ ---------- */
+const hero=Engine(document.getElementById("hero"),"hero");
+new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&!win.classList.contains("on"))hero.start();else hero.stop()}}).observe(document.getElementById("hero"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hero.stop();eng.stop()}else if(win.classList.contains("on"))eng.start();else hero.start()});
+const intro=document.getElementById("intro");let seen=false;try{seen=sessionStorage.getItem("zseen")==="1"}catch(e){}
+if(seen)intro.classList.add("gone");
+document.getElementById("enter").onclick=()=>{intro.classList.add("gone");try{sessionStorage.setItem("zseen","1")}catch(e){}};
+}
+</script>
+</body>
+</html>
