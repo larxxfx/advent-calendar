@@ -930,7 +930,7 @@ const LANGS = [
     }
     lx.setTransform(d, 0, 0, d, 0, 0);
     lx.clearRect(0, 0, sw, sh);
-    const cw = sw / Math.max(108, Math.min(170, sw / 4.4)), fs = cw / 0.6, chh = fs;
+    const cw = sw / Math.max(128, Math.min(200, sw / 3.6)), fs = cw / 0.6, chh = fs;
     const nc = Math.ceil(sw / cw), nr = Math.ceil(sh / chh);
     if (nc !== gc || nr !== gr) { gc = nc; gr = nr; zb = new Float32Array(gc * gr); ci = new Int32Array(gc * gr); }
     zb.fill(-1e9); ci.fill(-1);
@@ -974,7 +974,7 @@ const LANGS = [
       const depth = Math.min(1, Math.max(0, 0.86 + zb[idx] * 0.16));
       rC *= depth; gC *= depth; bC *= depth;
       const kind = K[i];
-      if (kind === 1 && Math.sin(D[i]) * cyw - Math.cos(D[i]) * syw < -0.05) { rC *= 0.55; gC *= 0.42; bC *= 0.48; }
+      if (kind === 1 && Math.sin(D[i]) * cyw - Math.cos(D[i]) * syw < -0.05) { rC *= 0.72; gC *= 0.62; bC *= 0.66; }
       const ramp = RAMP[kind] || RAMP[0];
       const l = (0.3 * rC + 0.59 * gC + 0.11 * bC) / 255;
       const ch = ramp[Math.min(ramp.length - 1, (l * ramp.length * 1.08) | 0)];
