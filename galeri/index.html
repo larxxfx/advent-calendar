@@ -130,7 +130,7 @@ body.final .fin-hint{display:block;opacity:.85;transition-delay:5.5s}
 
 <main class="app">
   <div class="top"><h2 class="gold-text">Zehra'm</h2><span id="count">1 / 11</span></div>
-  <div id="stage" aria-label="Fotoğraflar, parmağınla çevir"><div class="floor"></div><div id="ring"><canvas id="lily" aria-hidden="true"></canvas></div><p class="fin-title gold-text">Seni seviyorum, Zehra'm.</p></div>
+  <div id="stage" aria-label="Fotoğraflar, parmağınla çevir"><div class="floor"></div><div id="ring"></div><p class="fin-title gold-text">Seni seviyorum, Zehra'm.</p></div>
   <nav class="nav">
     <button class="ar" id="prev" type="button" aria-label="Önceki">‹</button>
     <div id="dots"></div>
@@ -618,7 +618,7 @@ const LANGS = [
   const N = SLIDES.length, total = N + 1;
   const STEP = Math.PI * 2 / total;
 
-  ring.innerHTML = SLIDES.map((s, i) => `
+  ring.innerHTML = '<canvas id="lily" aria-hidden="true"></canvas>' + SLIDES.map((s, i) => `
     <figure class="card" data-i="${i}">
       <div class="frame">
         <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
