@@ -80,6 +80,10 @@ body.open #bahce{opacity:1;visibility:visible;transition-delay:.35s}
 .b-ipucu.var{opacity:1}
 .b-ust p{display:none;margin:0;font:400 34px/1.1 var(--script);color:#ffd9e4;text-shadow:0 2px 16px #000}
 .b-ust.imza p{display:block}
+/* MA VIE'ye dönüş */
+#geri{position:fixed;z-index:8;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;min-height:46px;padding:0 18px 0 13px;border:1px solid rgba(233,201,139,.6);border-radius:999px;background:rgba(11,3,7,.78);color:var(--gold2);font:600 17px/1 var(--serif);letter-spacing:.04em;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+#geri svg{width:11px;height:18px;flex:none}#geri:active{transform:scale(.96)}#geri:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@media(max-width:900px){.b-ust,.b-ipucu{padding-top:calc(64px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -87,6 +91,7 @@ body.open #bahce{opacity:1;visibility:visible;transition-delay:.35s}
 <div class="glow" aria-hidden="true"></div>
 <canvas id="heart" aria-hidden="true"></canvas>
 
+<a id="geri" href="../ma-vie/#galeri-kapi" aria-label="MA VIE sitesine geri dön"><svg viewBox="0 0 11 18" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>MA VIE</a>
 <div id="intro">
   <div class="hello">
     <h1 class="gold-text">Benim Zehra'm</h1>
@@ -662,8 +667,8 @@ in float vA;out vec4 cik;void main(){float d=length(gl_PointCoord-.5)*2.;float a
       gl.useProgram(K.p); nokta.f.forEach((e, j) => { const o = j * 4, uu = e[0] + sin(su * .3 * e[4] + e[3]) * .6, vv = e[2]; nokta.d[o] = px + cos(pa) * uu + sin(pa) * vv; nokta.d[o + 1] = e[1] + .3 * sin(su * .5 * e[4] + e[3] * 2); nokta.d[o + 2] = pz + sin(pa) * uu - cos(pa) * vv; nokta.d[o + 3] = .15 + .85 * max(0, sin(su * e[4] + e[3])); });
       gl.bindBuffer(gl.ARRAY_BUFFER, nokta.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, nokta.d); gl.uniformMatrix4fv(K.u.uVP, false, M); gl.uniform1f(K.u.uNok, h * .05); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(nokta.va); gl.drawArrays(gl.POINTS, 0, 90); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
     }
-    tuval.addEventListener("webglcontextlost", e => { e.preventDefault(); kayip = true; });
-    tuval.addEventListener("webglcontextrestored", () => { const e = durak.map(s => s && [s.kAna, s.kYan]); temel(); kayip = false; e.forEach((k, i) => { if (k && abs(i - t) < 2.5) { durakKur(i); [durak[i].kAna, durak[i].kYan] = k; } }); });
+    tuval.addEventListener("webglcontextlost", e => { e.preventDefault(); kayip = true; setTimeout(() => { if (kayip) document.getElementById("bahce").classList.add("resim"); }, 1200); });
+    tuval.addEventListener("webglcontextrestored", () => { const e = durak.map(s => s && [s.kAna, s.kYan]); temel(); kayip = false; document.getElementById("bahce").classList.remove("resim"); e.forEach((k, i) => { if (k && abs(i - t) < 2.5) { durakKur(i); [durak[i].kAna, durak[i].kYan] = k; } }); });
     return {
       N, kare, hazirla: i => { if (!kayip && !durak[i]) durakKur(i); }, hazirMi: i => !!durak[i],
       get t() { return t; }, set t(v) { t = v; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get kalite() { return kalite; }, set kalite(v) { kalite = v; },
@@ -993,6 +998,10 @@ const LANGS = [
   requestAnimationFrame(loop);
 }
 
+</script>
+<script>
+// MA VIE'den gelindiyse kaldığı yere, başka yoldan gelindiyse çiçek galerisi kapısına döner
+document.getElementById("geri").addEventListener("click", function (e) { if (history.length > 1 && /\/ma-vie\/(index\.html)?([?#].*)?$/.test(document.referrer)) { e.preventDefault(); history.back(); } });
 </script>
 </body>
 </html>

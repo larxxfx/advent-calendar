@@ -49,10 +49,10 @@ void main(){
 const resim = (s) => new Promise((t, h) => { const i = new Image(); i.onload = () => t(i); i.onerror = h; i.src = s; });
 const yumusak = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 
-export async function zambak(tuval, { kok = "medya/zambak/", hucre = 3.6, dallar = [[.305, .325, -.12, 1], [.66, .105, .10, 1], [.885, .44, .05, -1]], sakin = false, don = false, kelBoy = .42, yer = () => ({ x: .5, genis: 1 }), tamTur = () => {} } = {}) {
+export async function zambak(tuval, { kok = "medya/zambak/", hucre = 3.6, dallar = [[.305, .325, -.12, 1], [.66, .105, .10, 1], [.885, .44, .05, -1]], sakin = false, don = false, kelBoy = .42, yer = () => ({ x: .5, genis: 1 }), tamTur = () => {}, ek = "", kayip = () => {} } = {}) {
   const gl = tuval.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
   if (!gl) throw Error("webgl yok");
-  const [aR, aA, hT, kT] = await Promise.all(["acilis", "acilis-a", "acik", "kelebek"].map(a => resim((a === "kelebek" ? "medya/zambak/" : kok) + a + ".webp")));
+  const [aR, aA, hT, kT] = await Promise.all(["acilis", "acilis-a", "acik", "kelebek"].map(a => resim(a === "kelebek" ? "medya/zambak/kelebek.webp" : kok + a + ek + ".webp")));
   let U, tR = null, doku = [], dpr = 1, olu = false;
   const harfler = (w, h) => {                                                 // harf tablosu, hücreyle aynı boyda çizilir ki küçükken de keskin kalsın
     const c = document.createElement("canvas"); c.width = 20 * w; c.height = h; const x = c.getContext("2d");
@@ -70,7 +70,7 @@ export async function zambak(tuval, { kok = "medya/zambak/", hucre = 3.6, dallar
     ["aR", "aA", "tR", "tA", "harf", "hT", "kT"].forEach((n, i) => gl.uniform1i(U[n], i));
   };
   hazirla();
-  const boyut = () => { dpr = Math.min(2, devicePixelRatio || 1); const w = Math.round(tuval.clientWidth * dpr), h = Math.round(tuval.clientHeight * dpr); if (w && (tuval.width !== w || tuval.height !== h)) { tuval.width = w; tuval.height = h; gl.viewport(0, 0, w, h); ciz(); } };
+  const boyut = () => { if (uykuda) return; dpr = Math.min(2, devicePixelRatio || 1); const w = Math.round(tuval.clientWidth * dpr), h = Math.round(tuval.clientHeight * dpr); if (w && (tuval.width !== w || tuval.height !== h)) { tuval.width = w; tuval.height = h; gl.viewport(0, 0, w, h); ciz(); } };
   let yaz = 0, ac = 0, aci = 0, hiz = 0, top = 0, bastan = 0, gorunur = false, rid = 0, son = 0, tutuyor = false, parmak = [-9999, -9999], ps = 0, turVar = false, oynuyor = false, dinlen = 0, dalgaT = 0, dalgaY = [0, 0];
   const ciz = (z = performance.now()) => {
     if (gl.isContextLost() || !tuval.width) return;
@@ -120,19 +120,23 @@ export async function zambak(tuval, { kok = "medya/zambak/", hucre = 3.6, dallar
   const baslat = () => { if (!rid && !olu) { son = performance.now() - 40; rid = requestAnimationFrame(adim); } };
   const io = new IntersectionObserver(([e]) => { gorunur = e.isIntersecting; if (gorunur) { boyut(); if (sakin) { yaz = ac = 1; ciz(); } else baslat(); } }); io.observe(tuval);
   const ro = new ResizeObserver(boyut); ro.observe(tuval);
-  tuval.addEventListener("webglcontextlost", e => e.preventDefault()); tuval.addEventListener("webglcontextrestored", () => { doku = []; hazirla(); gl.viewport(0, 0, tuval.width, tuval.height); ciz(); });
-  const turYukle = async () => { if (tR) return; try { tR = await Promise.all([resim(kok + "tur.webp"), resim(kok + "tur-a.webp")]); yukle(2, tR[0]); yukle(3, tR[1]); turVar = true; ciz(); } catch { tR = null; } };
+  const sal_ = gl.getExtension("WEBGL_lose_context"); let uykuda = false;
+  tuval.addEventListener("webglcontextlost", e => { e.preventDefault(); kayip(); }); tuval.addEventListener("webglcontextrestored", () => { doku = []; try { hazirla(); } catch { return; } boyut(); gl.viewport(0, 0, tuval.width, tuval.height); ciz(); });
+  const turYukle = async () => { if (tR) return; try { tR = await Promise.all([resim(kok + "tur" + ek + ".webp"), resim(kok + "tur-a" + ek + ".webp")]); yukle(2, tR[0]); yukle(3, tR[1]); turVar = true; ciz(); } catch { tR = null; } };
   if (don) {
     let x0 = 0, a0 = 0, iz = [];
     tuval.style.touchAction = "pan-y";
     tuval.addEventListener("pointerdown", e => { tuval.setPointerCapture(e.pointerId); turYukle(); tutuyor = true; x0 = e.clientX; a0 = aci; hiz = 0; iz = [[e.timeStamp, e.clientX]]; const r = tuval.getBoundingClientRect(); parmak = [e.clientX - r.left, e.clientY - r.top]; });
     tuval.addEventListener("pointermove", e => { if (!tutuyor) return; const y = a0 - (e.clientX - x0) * .55; top += y - aci; aci = y; iz.push([e.timeStamp, e.clientX]); if (iz.length > 5) iz.shift(); const r = tuval.getBoundingClientRect(); parmak = [e.clientX - r.left, e.clientY - r.top]; tam(); if (sakin) ciz(); });
-    const birak = e => { if (!tutuyor) return; tutuyor = false; dinlen = 0; if (e.type === "pointerup" && Math.abs(e.clientX - x0) < 8) { const r = tuval.getBoundingClientRect(); dokun(e.clientX - r.left, e.clientY - r.top); } const a = iz[0], b = iz.at(-1); hiz = sakin || b[0] - a[0] < 8 ? 0 : Math.max(-420, Math.min(420, -(b[1] - a[1]) / (b[0] - a[0]) * 550)); };
+    const birak = e => { if (!tutuyor) return; tutuyor = false; dinlen = 0; if (e.type === "pointerup" && Math.abs(e.clientX - x0) < 8) { const r = tuval.getBoundingClientRect(); dokun(e.clientX - r.left, e.clientY - r.top); } const a = iz[0], b = iz[iz.length - 1]; hiz = sakin || b[0] - a[0] < 8 ? 0 : Math.max(-420, Math.min(420, -(b[1] - a[1]) / (b[0] - a[0]) * 550)); };
     tuval.addEventListener("pointerup", birak); tuval.addEventListener("pointercancel", birak);
   } else tuval.style.pointerEvents = "none";
   boyut();
   return {
-    yaz() { yaz = ac = 0; aci = 0; oynuyor = true; Object.assign(kb, { hal: 0, x: 1.35, y: -.12, vx: 0, vy: 0, sure: 0, dal: 1 }); if (sakin) { yaz = ac = 1; ciz(); } else baslat(); }, hazir() { yaz = ac = 1; ciz(); }, dokun, cevir(d) { turYukle().then(() => { dinlen = -2; aci += d; top += d; tam(); ciz(); }); }, turYukle,
+    // çiçek gerçekten ekranda mı: çizip ortasındaki noktalara bakar
+    gorundu() { if (olu || gl.isContextLost() || !tuval.width) return false; ciz(); const y = yer(tuval.width / dpr, tuval.height / dpr), b = new Uint8Array(64 * 64 * 4); gl.readPixels(Math.round(y.x * dpr) - 32, Math.round((y.genis * .8 - (y.alt || 0)) * dpr) - 32, 64, 64, gl.RGBA, gl.UNSIGNED_BYTE, b); let n = 0; for (let i = 3; i < b.length; i += 4) n += b[i] > 60; return n > 1200; },
+    uyut() { if (uykuda || !sal_ || gl.isContextLost()) return; uykuda = true; sal_.loseContext(); tuval.width = tuval.height = 1; }, uyandir() { if (!uykuda) return; uykuda = false; sal_.restoreContext(); },
+    yaz() { yaz = ac = 0; aci = 0; oynuyor = true; Object.assign(kb, { hal: 0, x: 1.35, y: -.12, vx: 0, vy: 0, sure: 0, dal: 1 }); if (sakin) { yaz = ac = 1; ciz(); } else baslat(); }, hazir() { yaz = ac = 1; oynuyor = true; ciz(); baslat(); }, dokun, cevir(d) { turYukle().then(() => { dinlen = -2; aci += d; top += d; tam(); ciz(); }); }, turYukle,
     durum: () => ({ yaz, ac, aci, turVar }), ayarla(y, a, k = 0) { yaz = y; ac = a; aci = k; oynuyor = false; if (a >= 1) Object.assign(kb, { hal: 2, x: dallar[1][0], y: dallar[1][1], aci: dallar[1][2], ayna: dallar[1][3], k: 8 }); ciz(5000); }, yokEt() { olu = true; io.disconnect(); ro.disconnect(); }
   };
 }
