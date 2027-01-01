@@ -58,9 +58,10 @@ for (const y of $$("[data-zarf]")) y.append(zarfDugme(y.dataset.zarf));
 gramofon($("#sesim"));
 
 /* ---------- gül bahçesi ---------- */
-const bahD = $("#bahce"), bahR = $(".bahce-ruya", bahD), bahY = $(".bahce-yuru", bahD); let bah = null;
+const bahD = $("#bahce-film"), bahR = $(".bahce-ruya", bahD), bahY = $(".bahce-yuru", bahD); let bah = null;
 $(".bahce-ad", bahD).textContent = M.bahce.ad; bahR.append(...M.bahce.ruya.map(s => el("p", {}, s))); bahY.onclick = () => bah?.dugme();
 function bahceAc() { ac(bahD); bah?.yokEt(); const k = $(".bahce-ic", bahD); bah = bahce(k, { sakin, yer(h) { k.classList.toggle("yolda", h !== "ad" && h !== "bekle"); k.classList.toggle("bankta", h === "son"); bahY.textContent = { son: "yeniden izle", bekle: "izle" }[h] || "geç"; } }); bahY.focus({ preventScroll: true }); }
+{ const b = $("#bahce"); $("h2", b).textContent = M.bahce.ad; $(".ruya-yazi p", b).textContent = M.bahce.yazi.replace(". ", ".\n"); $(".ruya-resim", b).onclick = $(".ruya-ac", b).onclick = bahceAc; gorunce(b, () => b.classList.add("geldi"), "-28%"); }
 bahD.addEventListener("close", () => { if (!bahD.open) { bah?.yokEt(); bah = null; } });
 
 /* ---------- karşılama ---------- */
@@ -89,8 +90,8 @@ const derin = $(".derin"), anlar = [];
 { const k = el("div", { className: "an kapak" }, el("div", { className: "an-yazi" }, el("h2", {}, "Bizim hikâyemiz"), el("p", { className: "el" }, "bir tanem, hatırlıyor musun"))); derin.append(k); anlar.push({ k, yazi: k.firstChild });
   M.hikaye.forEach((h, i) => { const f = F[h.foto]; if (!f) return;
     const foto = el("div", { className: "an-foto cerceve " + h.cerceve, style: `--oran:${f.en / f.boy}` }, el("button", { type: "button", "aria-label": "Fotoğrafı büyüt", onclick() { eserAc("f" + f.id, this); } }, resim(f, "(max-aspect-ratio:1/1) 74vw, 44vw")), h.gizli && gizliDugme(h.gizli));
-    const yazi = el("div", { className: "an-yazi" }, el("h2", {}, h.ad), el("p", {}, h.yazi), h.zarf && zarfDugme(h.zarf), h.bahce && el("button", { type: "button", className: "bahce-kapi", onclick: bahceAc }, el("i", {}, el("img", { src: "medya/menu/bahce.webp", alt: "", width: 320, height: 200, loading: "lazy" })), el("b", { className: "el" }, "bahçeye gir, bir tanem")));
-    const a = el("div", { className: `an ${i % 2 ? "sag" : "sol"}${f.en > f.boy ? " genis" : ""}${h.zarf || h.bahce ? " zarfli-an" : ""}` }, foto, yazi); derin.append(a); anlar.push({ k: a, foto, yazi, yon: i % 2 ? 1 : -1 }); });
+    const yazi = el("div", { className: "an-yazi" }, el("h2", {}, h.ad), el("p", {}, h.yazi), h.zarf && zarfDugme(h.zarf));
+    const a = el("div", { className: `an ${i % 2 ? "sag" : "sol"}${f.en > f.boy ? " genis" : ""}${h.zarf ? " zarfli-an" : ""}` }, foto, yazi); derin.append(a); anlar.push({ k: a, foto, yazi, yon: i % 2 ? 1 : -1 }); });
   $("#hikaye").style.setProperty("--n", anlar.length + .6);
 }
 const hikayeCiz = p => { const u = p * (anlar.length - 1), dik = dikMi();
@@ -205,7 +206,6 @@ if (M.yildiz) {
 /* ---------- içindekiler ---------- */
 const menu = $("#menu"), kutu = $(".menu-kutu"), menuB = $("#menu-ac"), bolumler = $$("main > section[data-ad]");
 $("nav", menu).append(...bolumler.map(b => el("a", { href: "#" + b.id, onclick(e) { e.preventDefault(); menuKapat(() => { b.scrollIntoView({ behavior: "instant" }); history.replaceState(null, "", "#" + b.id); }); } }, el("img", { src: `medya/menu/${b.id}.webp`, alt: "", width: 320, height: 200, loading: "lazy" }), el("span", {}, b.dataset.ad))));
-$('nav a[href="#hikaye"]', menu).after(el("a", { href: "#bahce", onclick(e) { e.preventDefault(); menuKapat(bahceAc); } }, el("img", { src: "medya/menu/bahce.webp", alt: "", width: 320, height: 200, loading: "lazy" }), el("span", {}, "Gül bahçesi")));
 $("nav", menu).append(el("a", { href: $(".galeri-kapi").href, target: window.top !== window ? "_blank" : "" }, el("img", { src: "medya/menu/galeri.webp", alt: "", width: 320, height: 200, loading: "lazy" }), el("span", {}, "Çiçek galerisi")));
 let simdi = null; const menuAc = () => { for (const a of $$("nav a", menu)) a.toggleAttribute("aria-current", a.hash === "#" + simdi?.id); menu.showModal(); if (!sakin) { menu.animate({ opacity: [0, 1] }, { duration: 200 }); kutu.animate({ transform: ["translateY(100%)", "none"] }, { duration: 620, easing: YAY }); } };
 const menuKapat = (sonra = () => {}) => { const y = new DOMMatrix(getComputedStyle(kutu).transform).m42; if (sakin) { menu.close(); return sonra(); } const a = kutu.animate({ transform: [`translateY(${y}px)`, "translateY(104%)"] }, { duration: 260, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }); a.onfinish = () => { kutu.style.transform = ""; menu.close(); a.cancel(); sonra(); }; };

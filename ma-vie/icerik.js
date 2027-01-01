@@ -37,7 +37,6 @@ window.MAVIE = {
   // cerceve: ceviz, fildisi ya da sampanya. gizli: çerçevenin kenarına sıkıştırılan gizli not.
   hikaye: [
     { foto: "02", cerceve: "ceviz",    ad: "Bir düğünde karşılaştık.", yazi: "O masmavi gözlerin, olgunluğun ve tatlı bebek hallerin bir aradaydı.", gizli: 1 },
-    { foto: "07", cerceve: "fildisi",  ad: "Bir gül bahçesinde ikimiz vardık.", yazi: "Seninle alakalı gördüğüm rüya. Direkt kalbime dokunmuştu.", bahce: true },
     { foto: "03", cerceve: "sampanya", ad: "İlk “seni seviyorum”", yazi: "Söylemeden önce içimden kaç kez tekrar ettim, bilemezsin. Söyledikten sonra ise hiç susmak istemedim." },
     { foto: "11", cerceve: "ceviz",    ad: "Gece yarısı konuşmaları", yazi: "“Hadi artık uyuyalım” deyip bir saat daha konuştuğumuz geceler. En sevdiğim saatler onlar.", gizli: 2 },
     { foto: "17", cerceve: "fildisi",  ad: "Bizim şakalarımız", yazi: "Kimsenin anlamadığı, sadece ikimizin güldüğü o şeyler. Bizim gizli dilimiz." },
@@ -161,7 +160,7 @@ window.MAVIE = {
   },
 
   // Rüyadaki gül bahçesi: bankta okunan cümleler yıldız mektubundan, harfi harfine.
-  bahce: { ad: "Bir gül bahçesinde ikimiz vardık.", ruya: [
+  bahce: { ad: "Bir gül bahçesinde ikimiz vardık.", yazi: "Seninle alakalı gördüğüm rüya. Direkt kalbime dokunmuştu.", ruya: [
     "bir de o ilk gece gördüğüm rüyam var, gül bahçesinde seninle baş başa olduğumuz o an…",
     "bazen düşünüyorum, belki bir gün o rüyayı gerçeğe dönüştürürüz.",
     "gerçekten bir gül bahçesinde yan yana otururuz, ben sana o gece gördüğüm rüyayı anlatırım, sen de bana gülümseyerek bakarsın."] },
