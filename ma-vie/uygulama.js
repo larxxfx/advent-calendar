@@ -109,6 +109,10 @@ const derin = $(".derin"), anlar = [];
     const a = el("div", { className: `an ${i % 2 ? "sag" : "sol"}${f.en > f.boy ? " genis" : ""}${h.zarf ? " zarfli-an" : ""}` }, foto, yazi); derin.append(a); anlar.push({ k: a, foto, yazi, yon: i % 2 ? 1 : -1 }); });
   $("#hikaye").style.setProperty("--n", anlar.length + .6);
 }
+// dik ekranda fotoğraf, yazının üstünde kalan yere göre boylanır; başlık hiç çerçevenin altında kalmaz
+const anYer = () => { const dik = dikMi(); for (const { foto, yazi } of anlar) { if (!foto) continue; foto.style.removeProperty("--w"); foto.style.removeProperty("top"); if (!dik) continue; const r = $("button img", foto), w = r.offsetWidth; if (!w) continue;
+  const oran = +foto.style.getPropertyValue("--oran"), c = foto.offsetHeight - w / oran, yerB = yazi.offsetTop - 22 - 16; foto.style.setProperty("--w", Math.min(innerWidth * .7, Math.max(90, (yerB - c) * oran)).toFixed(1) + "px"); foto.style.top = 16 + Math.min(yerB, innerHeight * .62) / 2 + Math.max(0, yerB - innerHeight * .62) * .45 + "px"; } };
+addEventListener("resize", anYer); document.fonts?.ready.then(anYer);
 const hikayeCiz = p => { const u = p * (anlar.length - 1), dik = dikMi();
   anlar.forEach(({ k, foto, yazi, yon }, i) => { let d = u - i; const yakin = Math.abs(d) < .24 ? 0 : d - Math.sign(d) * .24; d = yakin / .76;                 // her anıda kısa bir durak
     const gor = d > -2.1 && d < .95; k.style.visibility = gor ? "visible" : "hidden"; k.classList.toggle("aktif", Math.abs(d) < .35); if (acildi && d > -3.2 && d < 1.5) for (const r of k.getElementsByTagName("img")) if (r.loading === "lazy") r.loading = "eager"; if (!gor) return;
@@ -247,7 +251,7 @@ for (const o of olanlar) olay(o);
 
 let gorulmus = false; try { gorulmus = sessionStorage.getItem("mavie") === "1"; } catch {}
 if (gorulmus || (location.hash && $(location.hash.replace(/[^#\w-]/g, "") || "#yok"))) bitir(true); else { const b = bekle(2500); Promise.race([b, basC.resim]).then(() => { if (acildi) return; hazirla(); if (film) film.addEventListener("canplaythrough", gerisi, { once: true }); setTimeout(gerisi, 9000); }); }
-kaydir(); window.mavieHazir = true;
+anYer(); kaydir(); window.mavieHazir = true;
 // çiçek galerisinden dönünce kaldığı yere gelir
 addEventListener("pagehide", () => { try { const b = simdi || bolumler[0]; sessionStorage.setItem("mavie-yer", JSON.stringify([b.id, Math.round(-b.getBoundingClientRect().top)])); } catch {} });
 { let git = null; try { const [id, d] = JSON.parse(sessionStorage.getItem("mavie-yer")) || []; if (gorulmus && performance.getEntriesByType("navigation")[0]?.type === "back_forward" && id) { const b = document.getElementById(id); git = () => scrollTo({ top: b.getBoundingClientRect().top + scrollY + d, behavior: "instant" }); } } catch {}

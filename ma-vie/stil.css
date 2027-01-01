@@ -326,3 +326,4 @@ img[style*="data:"]{background-size:cover;background-position:center}
 #sade h1,#sade h2{margin:.5em 0}#sade img,#sade video{display:block;width:100%;height:auto;border-radius:4px;background:#3a1420}#sade .sade-cicek{background:none;max-width:420px;margin:0 auto}#sade figure{margin:0 0 42px}#sade figcaption{padding-top:12px}#sade figcaption b{display:block}#sade video{margin:0 0 30px}#sade audio{width:100%}
 .sade-kip #sade{display:block}.sade-kip #acilis,.sade-kip main,.sade-kip dialog,.sade-kip #menu-ac{display:none!important}.sade-kip body{overflow:auto!important;height:auto!important}
 .basta main>:not(#bas){display:none!important}
+@media(max-aspect-ratio:1/1){.an:not(.kapak) .an-yazi h2{font-size:clamp(1.6rem,7.9vw,4rem)}}
