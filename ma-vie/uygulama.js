@@ -67,8 +67,9 @@ bahD.addEventListener("close", () => { if (!bahD.open) { bah?.yokEt(); bah = nul
 /* ---------- karşılama ---------- */
 const adin = $("#adin"), bas = $("#bas"); adin.replaceChildren(el("span", {}, "Zehra’m")); adin.onclick = () => notAc(M.gizliNotlar[M.yerler.ad], { kaynak: adin });
 let basZ = null, basla = false;
-const basYer = (w, h) => w > h ? { x: w * .745, genis: Math.min(h * .78, w * .50), alt: h * .012 } : { x: w * .5, genis: Math.min(w * 1.04, h * .54), alt: 4 };
-zambak($(".zambak", bas), { sakin, yer: basYer, hucre: innerWidth < 600 ? 3 : 3.5 }).then(z => { basZ = z; if (basla) z.yaz(); }).catch(() => { $(".zambak", bas).style.background = "url(medya/mektup/kagit-not.webp) -9999px 0 no-repeat"; });
+const BUKET = { kok: "medya/buket/", kelBoy: .27, dallar: [[.285, .375, -.10, 1], [.475, .115, .06, 1], [.70, .345, .08, -1], [.50, .575, .02, -1]] };   // karşılamada ve "Sana bir buket"te aynı buket
+const basYer = (w, h) => w > h ? { x: w * .772, genis: Math.min(h * .77, w * .49), alt: -h * .012 } : { x: w * .49, genis: Math.min(w * 1.1, (h - 62) * .55), alt: -62 };
+zambak($(".zambak", bas), { ...BUKET, ...(innerHeight > innerWidth && { dallar: [BUKET.dallar[0], ...BUKET.dallar.slice(2)] }), sakin, yer: basYer, hucre: innerWidth < 600 ? 3 : 3.5 }).then(z => { basZ = z; if (basla) z.yaz(); }).catch(() => { $(".zambak", bas).style.background = "url(medya/mektup/kagit-not.webp) -9999px 0 no-repeat"; });
 const karsila = () => { basla = true; basZ?.yaz(); requestAnimationFrame(() => bas.classList.add("yazildi")); $("#menu-ac").hidden = false; };
 
 /* ---------- açılış zarfı ---------- */
@@ -169,7 +170,7 @@ gorunce(harita, haritaKur, "80%"); addEventListener("resize", () => { if (sonKip
 const cicek = $("#cicek"), cT = $(".zambak", cicek), kod = $("#zambak-kod code"), KOD = 'zambak.aç("bir tanem")'; let cZ = null, aci = 0;
 kod.textContent = sakin ? KOD : "";
 const kodYaz = async () => { if (!sakin) for (let i = 1; i <= KOD.length; i++) { kod.textContent = KOD.slice(0, i); await bekle(58); } cZ?.yaz(); setTimeout(() => cZ?.turYukle(), 5200); };
-gorunce(cicek, async () => { try { cZ = await zambak(cT, { kok: "medya/buket/", kelBoy: .27, dallar: [[.285, .375, -.10, 1], [.475, .115, .06, 1], [.70, .345, .08, -1], [.50, .575, .02, -1]], sakin, don: true, hucre: innerWidth < 600 ? 3 : 3.5, tamTur: () => olay("zambakTur"), yer: (w, h) => w > h ? { x: w * .32, genis: Math.min(h * .77, w * .58), alt: -10 } : { x: w * .5, genis: Math.min(w * 1.02, h * .8), alt: 4 } }); gorunce(cT, kodYaz, "-35%"); } catch { cT.hidden = true; } }, "60%");
+gorunce(cicek, async () => { try { cZ = await zambak(cT, { ...BUKET, sakin, don: true, hucre: innerWidth < 600 ? 3 : 3.5, tamTur: () => olay("zambakTur"), yer: (w, h) => w > h ? { x: w * .32, genis: Math.min(h * .77, w * .58), alt: -10 } : { x: w * .5, genis: Math.min(w * 1.02, h * .8), alt: 4 } }); gorunce(cT, kodYaz, "-35%"); } catch { cT.hidden = true; } }, "60%");
 $("#zambak-kod").onclick = () => { cZ?.yaz(); };
 cT.addEventListener("keydown", e => { const d = { ArrowLeft: 12, ArrowRight: -12 }[e.key]; if (!d) return; e.preventDefault(); cZ?.cevir(d); aci = (aci + d + 360) % 360; cT.setAttribute("aria-valuenow", aci); });
 
