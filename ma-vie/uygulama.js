@@ -217,7 +217,7 @@ $("#son-ac").onclick = () => { if (sonS.classList.contains("son-oynuyor")) retur
 const ymD = $("#yildiz-mektubu"), ymK = $(".ym-kagit"), ymA = $("#yildiz-ac");
 if (M.yildiz) {
   ymK.append(Object.assign(new Image(436, 476), { loading: "lazy", src: "medya/sahne/yildiz.webp", alt: "" }), el("p", { className: "hitap" }, M.yildiz.hitap), ...M.yildiz.yazi.map(x => el("p", {}, x)), el("p", { className: "imza" }, M.yildiz.imza));
-  ymA.onclick = () => { const r = $("img", ymA).getBoundingClientRect(); ac(ymD); ymD.scrollTop = 0; ymK.focus({ preventScroll: true }); if (sakin) return;
+  ymA.onclick = () => { const r = $("img", ymA).getBoundingClientRect(); ac(ymD); ymK.focus({ preventScroll: true }); ymD.scrollTop = 0; requestAnimationFrame(() => { ymD.scrollTop = 0; }); if (sakin) return;
     const y = $("img", ymK), h = y.getBoundingClientRect();                                                    // yıldız yerinden kalkar, kâğıdın başına konar; kâğıt altından açılır
     y.animate([{ transform: `translate(${r.left + r.width / 2 - h.left - h.width / 2}px,${r.top + r.height / 2 - h.top - h.height / 2}px) scale(${r.width / h.width})` }, { transform: "none" }], { duration: 900, easing: YAY });
     ymK.animate([{ clipPath: "inset(-60px -60px 100% -60px)", transform: "translateY(26px)" }, { clipPath: `inset(-60px -60px ${Math.max(0, ymK.offsetHeight - innerHeight)}px -60px)`, transform: "none" }], { duration: 1100, delay: 260, easing: YAY, fill: "backwards" }); };
