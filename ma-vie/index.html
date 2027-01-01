@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>MA VIE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#210B12">
+<link rel="icon" type="image/png" sizes="64x64" href="medya/kapak/simge-64.png">
+<link rel="apple-touch-icon" href="medya/kapak/simge-180.png">
+<meta name="apple-mobile-web-app-title" content="MA VIE">
+<meta property="og:title" content="MA VIE">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://larxxfx.github.io/advent-calendar/ma-vie/">
+<meta property="og:image" content="https://larxxfx.github.io/advent-calendar/ma-vie/medya/kapak/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mühürlü bir zarf, kırmızı güller ve bordo kurdele">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="medya/yazi/send-flowers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body class="kapali">
+<a class="gec-link" href="#hikaye">İçeriğe geç</a>
+
+<div id="acilis" role="dialog" aria-label="Zehra’m için mühürlü bir zarf">
+  <picture id="acilis-poster">
+    <source media="(min-aspect-ratio: 1/1)" srcset="medya/sahne/zarf-yatay.webp">
+    <img src="medya/sahne/zarf-dik.webp" alt="Bordo kadifenin üzerinde, altın mühürlü fildişi bir zarf">
+  </picture>
+  <button id="ac" type="button"><span>mührü aç, bir tanem</span></button>
+  <button id="gec" type="button">geç</button>
+</div>
+
+<main>
+  <section id="bas" data-ad="Karşılama">
+    <canvas class="zambak" aria-hidden="true"></canvas>
+    <div class="bas-yazi">
+      <h1>MA VIE</h1>
+      <button type="button" class="zehram" id="adin">Zehra’m</button>
+      <p>bu sayfada sana ait çok şey var.</p>
+    </div>
+  </section>
+
+  <section id="hikaye" data-ad="Bizim hikâyemiz">
+    <div class="sahne"><div class="derin"></div></div>
+  </section>
+
+  <section id="oda" data-ad="Bizim odamız">
+    <div class="sahne">
+      <div class="oda-poster" aria-hidden="true"></div>
+      <div class="oda-kap"></div>
+      <div class="oda-baslik"><h2>Bizim odamız</h2><p>Duvarlarında hep biz varız. Birine dokun, bir tanem.</p></div>
+      <p class="oda-bekle" role="status"></p>
+    </div>
+    <ul class="oda-liste" aria-label="Odadaki fotoğraflar ve filmler"></ul>
+  </section>
+
+  <section id="mektuplar" data-ad="Sana mektuplar">
+    <div class="masa">
+      <picture><source media="(max-aspect-ratio: 4/5)" srcset="medya/mektup/masa-dik.webp"><img src="medya/mektup/masa-yatay.webp" alt="Mum ışığında ceviz masa, dört mühürlü zarf ve beyaz zambaklar" loading="lazy" decoding="async"></picture>
+      <div class="masa-baslik"><h2>Sana mektuplar</h2><p>Hangisine ihtiyacın varsa onu aç, bir tanem.</p></div>
+      <div class="zarf-alan"></div>
+      <div class="gizli-yer" data-olay="dortMektup"></div>
+    </div>
+  </section>
+
+  <section id="sesim" data-ad="Sesim">
+    <button type="button" class="gramofon"><i class="ses-isik"></i><img src="medya/sahne/gramofon.webp" width="1120" height="1320" alt="" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></button>
+    <div class="ses-yazi"><h2>Bu ses <br>senin için</h2><p class="el">dokun, bir tanem</p></div>
+  </section>
+
+  <section id="iki-sehir" data-ad="İki şehir, bir hikâye">
+    <div class="harita" role="img" aria-label="Kâğıttan bir harita: Creil ile İstanbul altın bir iplikle bağlı"></div>
+    <div class="harita-yazi"><h2>İki şehir, <br>bir hikâye</h2><p>Sen <i>Creil</i>’desin, ben İstanbul’dayım. Aynı gökyüzünün altında, bir tanem.</p><div data-zarf="ozleyince"></div></div>
+  </section>
+
+  <section id="cicek" data-ad="Sana bir buket">
+    <canvas class="zambak" tabindex="0" role="slider" aria-label="Harflerle yazılmış beyaz zambak buketi. Parmağınla ya da ok tuşlarıyla çevir" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+    <div class="cicek-yazi">
+      <h2>Sana bir buket</h2>
+      <p>Solmayan, su istemeyen, her açtığında yerinde duran bir demet beyaz zambak. Her yaprağında aynı söz yazıyor.</p>
+      <button type="button" id="zambak-kod" aria-label="Buketi baştan aç"><code></code></button>
+      <div data-zarf="sakla"></div>
+      <div class="gizli-yer" data-olay="zambakTur"></div>
+    </div>
+  </section>
+
+  <section id="gelecek" data-ad="Geleceğimiz">
+    <div class="gelecek-foto"></div>
+    <div class="gelecek-yazi"><h2>Geleceğimiz</h2><p class="el"></p><p></p><div data-zarf="birgun"></div></div>
+  </section>
+
+  <section id="hayal" data-ad="Bir hayal">
+    <figure class="cerceve ceviz"><img src="medya/foto/hayal-960.webp" width="1230" height="820" alt="Birbirine sarılan iki çocuk; hayalî bir fotoğraf" loading="lazy" decoding="async"></figure>
+    <p class="el"></p><p></p>
+  </section>
+
+  <section id="kalp" aria-label="Bütün fotoğraflarımız bir araya geliyor">
+    <div class="kalp-sahne"><div class="kalp-alan"></div><p></p></div>
+  </section>
+
+  <section id="son" data-ad="Son zarf">
+    <div class="son-sahne">
+      <picture><source media="(min-aspect-ratio: 1/1)" srcset="medya/sahne/zarf-yatay.webp"><img src="medya/sahne/zarf-dik.webp" alt="" loading="lazy" decoding="async"></picture>
+      <h2>Son zarf</h2>
+      <button id="son-ac" type="button"><span>son mührü aç</span></button>
+      <article id="son-mektup" hidden tabindex="-1"></article>
+    </div>
+  </section>
+</main>
+
+<a class="galeri-kapi" href="https://larxxfx.github.io/advent-calendar/galeri/">
+  <img src="medya/buket/acik.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async">
+  <span><b>Çiçek galerisi</b><em class="el">hepsi senin için, bir tanem</em></span>
+</a>
+
+<footer>
+  <div data-zarf="unuttum"></div>
+  <button type="button" id="kedi" aria-label="Uyuyan kedi" aria-describedby="kedi-soz"><img src="medya/sahne/kedi.webp" alt="" loading="lazy" width="900" height="576"></button>
+  <p id="kedi-soz" class="el" role="status"></p>
+</footer>
+
+<section id="yildiz" aria-label="Yıldız mektubu">
+  <i class="ip" aria-hidden="true"></i>
+  <button type="button" id="yildiz-ac" aria-haspopup="dialog"><img src="medya/sahne/yildiz.webp" alt="" width="436" height="476" loading="lazy" decoding="async"><span>yıldıza dokun, bir tanem</span></button>
+  <nav><button type="button" id="bastan">zarfı baştan aç</button><a href="https://larxxfx.github.io/advent-calendar/">Advent Calendar</a></nav>
+</section>
+
+<button id="menu-ac" type="button" aria-haspopup="dialog" hidden><span>içindekiler</span></button>
+<dialog id="menu" aria-label="İçindekiler"><div class="menu-kutu"><button class="kapat" type="button">kapat</button><i class="tutamak" aria-hidden="true"></i><p class="el">nereye gidelim, bir tanem</p><nav></nav></div></dialog>
+<dialog id="eser" aria-label="Fotoğraf"><div class="eser-alan"></div><p class="el"></p><div class="eser-dugme"><button type="button" class="cevir">arkasını çevir</button><button class="kapat" type="button">odaya dön</button></div></dialog>
+<dialog id="okuma" aria-label="Mektup"><div class="okuma-ic"></div><button class="kapat" type="button">masaya bırak</button></dialog>
+<dialog id="yildiz-mektubu" aria-label="Yıldız mektubu"><div class="ym-ic"><article class="ym-kagit" tabindex="-1"></article></div><button class="kapat" type="button">katla</button></dialog>
+<dialog id="bahce" aria-label="Gül bahçesi"><div class="bahce-ic"><h2 class="bahce-ad"></h2><div class="bahce-ruya" aria-live="polite"></div><div class="bahce-alt"><button type="button" class="bahce-yuru"></button></div></div><button class="kapat" type="button">uyan</button></dialog>
+<dialog id="not" aria-label="Küçük not"><div class="not-alan"><canvas aria-hidden="true"></canvas><div class="not-kagit"></div></div><button class="kapat" type="button">katla</button></dialog>
+
+<script src="icerik.js"></script>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>
