@@ -166,7 +166,7 @@ window.MAVIE = {
     "gerçekten bir gül bahçesinde yan yana otururuz, ben sana o gece gördüğüm rüyayı anlatırım, sen de bana gülümseyerek bakarsın."] },
 
   // Emir'in kendi kaydı, olduğu gibi. "Sesim" bölümünde ve "beni özlediğinde aç" zarfında çalar, kendiliğinden başlamaz.
-  sesKaydi: "medya/ses/emir.m4a"
+  sesKaydi: "medya/ses/emir-muzikli.m4a"
 };
 
 /* fotoğraf inene kadar görünen minik renkler */
