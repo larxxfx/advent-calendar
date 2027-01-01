@@ -1,19 +1,21 @@
 /* MA VIE. Sahneler Blender'da çizildi; burada yerleşir, kaydırmaya ve dokunmaya cevap verir. */
-import { zambak } from "./zambak.js";
-import { gramofon, sesNotu } from "./ses.js";
-import { bahce } from "./bahce.js";
+import { zambak } from "./zambak.js?v=5";
+import { gramofon, sesNotu } from "./ses.js?v=5";
+import { bahce } from "./bahce.js?v=5";
 const M = window.MAVIE, $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const sakin = matchMedia("(prefers-reduced-motion: reduce)").matches, dikMi = () => innerWidth <= innerHeight;
 document.documentElement.classList.toggle("sakin", sakin);
-const el = (ad, oz = {}, ...cocuk) => { const e = document.createElement(ad); for (const k in oz) if (oz[k] != null) k in e && k !== "width" && k !== "height" && k !== "style" ? (e[k] = oz[k]) : e.setAttribute(k, oz[k]); e.append(...cocuk.flat().filter(c => c != null && c !== false)); return e; };
+const el = (ad, oz = {}, ...cocuk) => { const e = document.createElement(ad); if (oz.loading) e.loading = oz.loading; for (const k in oz) if (oz[k] != null) k in e && k !== "width" && k !== "height" && k !== "style" ? (e[k] = oz[k]) : e.setAttribute(k, oz[k]); e.append(...cocuk.flat().filter(c => c != null && c !== false)); return e; };
 const bekle = ms => new Promise(t => setTimeout(t, ms)), sik = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, yum = x => (x = sik(x), x * x * (3 - 2 * x));
 const YAY = getComputedStyle(document.documentElement).getPropertyValue("--yay").trim() || "ease-out";
 const F = Object.fromEntries(M.fotolar.map(f => [f.id, f])), V = Object.fromEntries(M.filmler.map(f => [f.id, f]));
-const resim = (f, boyut, oz = {}) => el("img", { src: `medya/foto/${f.id}-960.webp`, srcset: `medya/foto/${f.id}-960.webp 960w, medya/foto/${f.id}.webp ${f.en}w`, sizes: boyut, width: f.en, height: f.boy, alt: f.not || "Emir ve Zehra, fotoğraf", loading: "lazy", decoding: "async", onerror() { this.style.visibility = "hidden"; }, ...oz });
+const resim = (f, boyut, oz = {}) => el("img", { src: `medya/foto/${f.id}-960.webp`, srcset: `medya/foto/${f.id}-960.webp 960w, medya/foto/${f.id}.webp ${f.en}w`, sizes: boyut, width: f.en, height: f.boy, alt: f.not || "Emir ve Zehra, fotoğraf", loading: "lazy", decoding: "async", style: M.onizleme?.[f.id] && `background-image:url(${M.onizleme[f.id]})`, onerror() { const n = this.deneme = (this.deneme || 0) + 1; if (n < 5) setTimeout(() => { this.loading = "eager"; this.removeAttribute("srcset"); this.src = `medya/foto/${f.id}${n % 2 ? "-960" : ""}.webp?d=${n}`; }, n * 900); }, ...oz });
 const oku = (a) => { try { return JSON.parse(localStorage.getItem("mavie-" + a)) || []; } catch { return []; } }, yazDepo = (a, v) => { try { localStorage.setItem("mavie-" + a, JSON.stringify(v)); } catch {} };
 const gorunce = (e, is, pay = "60%") => { const o = new IntersectionObserver(([x]) => { if (x.isIntersecting) { o.disconnect(); is(); } }, { rootMargin: pay }); o.observe(e); };
 
+for (const p of $$("picture")) if ($("[data-src]", p)) gorunce(p.parentElement, () => { for (const s of $$("source", p)) s.srcset = s.dataset.srcset; const i = $("img", p); i.src = i.dataset.src; }, "160%");
 /* ---------- pencereler: açılış, kapanış, dışına dokununca kapanma ---------- */
+for (const d of $$("dialog")) if (!d.showModal) { d.classList.add("yedek"); Object.defineProperty(d, "open", { get: () => d.hasAttribute("open") }); d.showModal = () => d.setAttribute("open", ""); d.close = () => { d.removeAttribute("open"); d.dispatchEvent(new Event("close")); }; }
 const kapat = d => { if (!d.open || d.kapaniyor) return; d.kapaniyor = true; const bit = () => { d.kapaniyor = false; d.close(); }; if (sakin) return bit(); const a = d.animate({ opacity: [1, 0] }, { duration: 220, easing: "ease-out", fill: "forwards" }); d.kapanis = a; a.onfinish = () => { bit(); a.cancel(); }; };
 for (const d of $$("dialog")) { $(".kapat", d).addEventListener("click", () => kapat(d)); d.addEventListener("cancel", e => { e.preventDefault(); kapat(d); }); d.addEventListener("click", e => { if (e.target === d || e.target.classList.contains("okuma-ic") || e.target.classList.contains("not-alan")) kapat(d); }); }
 const ac = d => { if (d.open) { if (d.kapanis) { d.kapanis.onfinish = null; d.kapanis.cancel(); } d.kapaniyor = false; } else d.showModal(); if (!sakin) d.animate({ opacity: [0, 1] }, { duration: 260, easing: "ease-out" }); };
@@ -66,17 +68,29 @@ bahD.addEventListener("close", () => { if (!bahD.open) { bah?.yokEt(); bah = nul
 
 /* ---------- karşılama ---------- */
 const adin = $("#adin"), bas = $("#bas"); adin.replaceChildren(el("span", {}, "Zehra’m")); adin.onclick = () => notAc(M.gizliNotlar[M.yerler.ad], { kaynak: adin });
-let basZ = null, basla = false;
+const telefon = Math.min(screen.width, screen.height) < 600;
+/* Her çiçeğin altında hazır görüntüsü durur. Canlı çizim ancak ekranda gerçekten göründüğü ölçülünce yerini alır; telefon çizimi bırakırsa görüntü geri gelir. Uzakta kalan çiçek belleği boşaltır. */
+function canliCicek(tuval, ayar) {
+  const r = Object.assign(new Image(1200, 1500), { alt: "", className: "zambak-resim", decoding: "async", fetchPriority: "high", src: ayar.kok + (telefon ? "acik-k.webp" : "acik.webp") }); tuval.after(r);
+  const yerles = () => { const w = tuval.clientWidth, h = tuval.clientHeight, y = ayar.yer(w, h); Object.assign(r.style, { width: y.genis + "px", left: tuval.offsetLeft + y.x - y.genis / 2 + "px", top: tuval.offsetTop + h - y.genis * 1.25 + (y.alt || 0) + "px" }); }; yerles(); addEventListener("resize", yerles); r.addEventListener("load", yerles);
+  let z = null, istendi = false, oynadi = false, uyku = false, tur = 0;
+  const resimli = e => { if (e) yerles(); r.classList.toggle("var", e); };
+  const bak = async (n = 14) => { const t = ++tur; for (let i = 0; i < n && t === tur; i++) { if (!uyku && z?.gorundu()) return resimli(false); await bekle(350); } if (t === tur && istendi) resimli(true); };
+  const kur = (async () => { z = await zambak(tuval, { ...ayar, ek: telefon ? "-k" : "", kayip() { if (istendi) resimli(true); setTimeout(() => { if (!uyku) bak(); }, 400); } }); if (istendi && !oynadi) { oynadi = true; z.hazir(); bak(); } return z; })(); kur.catch(h => { console.info("çiçek çizilemedi:", h.message); tuval.style.visibility = "hidden"; if (istendi) resimli(true); });
+  new IntersectionObserver(([e]) => { if (!z || !istendi) return; if (!e.isIntersecting && !uyku) { uyku = true; z.uyut(); } else if (e.isIntersecting && uyku) { uyku = false; z.uyandir(); z.hazir(); bak(); } }, { rootMargin: "170%" }).observe(tuval.parentElement);
+  return { kur, resim: new Promise(t => { if (r.complete && r.naturalWidth) t(); r.addEventListener("load", t); r.addEventListener("error", t); }), get z() { return uyku ? null : z; }, ac() { istendi = true; if (!z || uyku) return resimli(true); oynadi = true; resimli(false); z.yaz(); const t = ++tur; setTimeout(() => { if (t === tur) bak(4); }, 4200); } };
+}
 const BUKET = { kok: "medya/buket/", kelBoy: .27, dallar: [[.285, .375, -.10, 1], [.475, .115, .06, 1], [.70, .345, .08, -1], [.50, .575, .02, -1]] };   // karşılamada ve "Sana bir buket"te aynı buket
 const basYer = (w, h) => w > h ? { x: w * .772, genis: Math.min(h * .77, w * .49), alt: -h * .012 } : { x: w * .49, genis: Math.min(w * 1.1, (h - 62) * .55), alt: -62 };
-zambak($(".zambak", bas), { ...BUKET, ...(innerHeight > innerWidth && { dallar: [BUKET.dallar[0], ...BUKET.dallar.slice(2)] }), sakin, yer: basYer, hucre: innerWidth < 600 ? 3 : 3.5 }).then(z => { basZ = z; if (basla) z.yaz(); }).catch(() => { const t = $(".zambak", bas), i = Object.assign(new Image(1200, 1500), { src: "medya/buket/acik.webp", alt: "", className: "zambak-resim" }), yerles = () => { const y = basYer(t.clientWidth, t.clientHeight); Object.assign(i.style, { width: y.genis + "px", left: y.x - y.genis / 2 + "px", bottom: -(y.alt || 0) + "px" }); }; t.after(i); yerles(); addEventListener("resize", yerles); });   // kodla çizilemeyen cihazda buketin resmi
-const karsila = () => { basla = true; basZ?.yaz(); requestAnimationFrame(() => bas.classList.add("yazildi")); $("#menu-ac").hidden = false; };
+const basC = canliCicek($(".zambak", bas), { ...BUKET, ...(innerHeight > innerWidth && { dallar: [BUKET.dallar[0], ...BUKET.dallar.slice(2)] }), sakin, yer: basYer, hucre: innerWidth < 600 ? 3 : 3.5 });
+const karsila = () => { basC.ac(); requestAnimationFrame(() => bas.classList.add("yazildi")); $("#menu-ac").hidden = false; };
 
 /* ---------- açılış zarfı ---------- */
 const acilis = $("#acilis"); let film = null, acildi = false;
 const filmYap = () => { const v = el("video", { muted: true, playsInline: true, preload: "auto", src: `medya/sahne/zarf-${matchMedia("(min-aspect-ratio: 1/1)").matches ? "yatay" : "dik"}.mp4` }); for (const a of ["muted", "playsinline"]) v.setAttribute(a, ""); v.setAttribute("aria-hidden", "true"); return v; };
 const hazirla = () => { if (film || sakin) return; film = filmYap(); $("#acilis-poster").after(film); };
-const bitir = hizli => { if (acildi) return; acildi = true; document.body.classList.remove("kapali"); acilis.classList.add("bitti"); karsila(); try { sessionStorage.setItem("mavie", "1"); } catch {} setTimeout(() => { acilis.hidden = true; film?.pause(); film?.remove(); film = null; }, hizli ? 0 : 1050); };
+const KOK = document.documentElement, gerisi = () => { if (!KOK.classList.contains("basta")) return; KOK.classList.remove("basta"); dispatchEvent(new Event("resize")); };   // açılışta yalnız zarf ve buket iner, öbür bölümler sonra
+const bitir = hizli => { if (acildi) return; acildi = true; gerisi(); document.body.classList.remove("kapali"); acilis.classList.add("bitti"); karsila(); try { sessionStorage.setItem("mavie", "1"); } catch {} setTimeout(() => { acilis.hidden = true; film?.pause(); film?.remove(); film = null; }, hizli ? 0 : 1050); };
 $("#ac").onclick = () => {
   if (acilis.classList.contains("oynuyor")) return; hazirla(); if (!film) return bitir();
   const vazgec = setTimeout(() => { if (film && film.currentTime < .05) bitir(); }, 4000);
@@ -97,9 +111,9 @@ const derin = $(".derin"), anlar = [];
 }
 const hikayeCiz = p => { const u = p * (anlar.length - 1), dik = dikMi();
   anlar.forEach(({ k, foto, yazi, yon }, i) => { let d = u - i; const yakin = Math.abs(d) < .24 ? 0 : d - Math.sign(d) * .24; d = yakin / .76;                 // her anıda kısa bir durak
-    const gor = d > -2.1 && d < .95; k.style.visibility = gor ? "visible" : "hidden"; k.classList.toggle("aktif", Math.abs(d) < .35); if (!gor) return;
-    if (foto) { const c = d > 0 ? d ** 1.35 : 0, z = d < 0 ? d * 1250 : c * 260, x = d < 0 ? yon * d * (dik ? 5 : 13) : yon * c * (dik ? 150 : 125); foto.style.transform = `translate3d(${x.toFixed(2)}vw,${(d < 0 ? d * -3 : d * 5).toFixed(2)}svh,${z.toFixed(1)}px) rotateY(${(yon * sik(-d, -1, 1) * (d > 0 ? 26 : 15)).toFixed(2)}deg) rotateZ(${(yon * .9).toFixed(1)}deg)`; foto.style.opacity = (d < 0 ? sik((d + .60) * 2.9, 0, 1) : 1).toFixed(3); foto.style.zIndex = 50 - i; }
-    yazi.style.transform = `translate3d(0,${(-d * 16).toFixed(2)}svh,0)`; yazi.style.opacity = sik(1.15 - Math.abs(d) * 4.4).toFixed(3); }); };
+    const gor = d > -2.1 && d < .95; k.style.visibility = gor ? "visible" : "hidden"; k.classList.toggle("aktif", Math.abs(d) < .35); if (acildi && d > -3.2 && d < 1.5) for (const r of k.getElementsByTagName("img")) if (r.loading === "lazy") r.loading = "eager"; if (!gor) return;
+    if (foto) { const c = d > 0 ? d ** 1.35 : 0, z = d < 0 ? d * 1250 : c * 260, x = d < 0 ? yon * d * (dik ? 5 : 13) : yon * c * (dik ? 150 : 125); foto.style.transform = `translate3d(${x.toFixed(2)}vw,calc(${(d < 0 ? d * -3 : d * 5).toFixed(2)} * var(--bh)),${z.toFixed(1)}px) rotateY(${(yon * sik(-d, -1, 1) * (d > 0 ? 26 : 15)).toFixed(2)}deg) rotateZ(${(yon * .9).toFixed(1)}deg)`; foto.style.opacity = (d < 0 ? sik((d + .60) * 2.9, 0, 1) : 1).toFixed(3); foto.style.zIndex = 50 - i; }
+    yazi.style.transform = `translate3d(0,calc(${(-d * 16).toFixed(2)} * var(--bh)),0)`; yazi.style.opacity = sik(1.15 - Math.abs(d) * 4.4).toFixed(3); }); };
 
 /* ---------- eser penceresi: çerçevede gerçek boy, arkası çevrilebilir ---------- */
 const eserD = $("#eser"), eserA = $(".eser-alan"), eserS = $(":scope > .el", eserD), cevirB = $(".cevir", eserD); let eserBitti = () => {};
@@ -118,13 +132,14 @@ eserD.addEventListener("close", () => { if (eserD.open) return; const v = $("vid
 
 /* ---------- 3B oda ---------- */
 const takas = { f05: "f12", f12: "f05" }; const oda = $("#oda"), odaKap = $(".oda-kap"), eserler = [...M.fotolar.map(f => ({ id: "f" + f.id, tur: "foto", src: `foto/${f.id}-960.webp`, en: f.en, boy: f.boy })), ...M.filmler.map(f => ({ id: "v" + f.id, tur: "film", src: `poster/${f.id}.webp`, en: f.en, boy: f.boy }))];
-let galeri = null; oda.style.height = (dikMi() ? 16 : 9) * 72 + "svh";
+let galeri = null; oda.style.height = `calc(${(dikMi() ? 16 : 9) * 72} * var(--bh))`;
 $(".oda-liste").append(...eserler.map((e, i) => { const o = e.tur === "foto" ? F[e.id.slice(1)] : V[e.id.slice(1)]; return el("li", {}, el("button", { type: "button", className: "cerceve " + ["ceviz", "fildisi", "sampanya"][i % 3], style: `--oran:${e.en / e.boy}`, "aria-label": e.tur === "foto" ? `Fotoğraf ${i + 1}. ${o.not}` : `Film ${i + 1 - M.fotolar.length}`, onclick() { eserAc(e.id, oda.classList.contains("sade-oda") ? this : null, { left: innerWidth / 2 - 60, top: innerHeight / 2 - 60, width: 120, height: 120 }); } }, oda.classList.contains("sade-oda") || true ? el("img", { "data-src": "medya/" + e.src, alt: "", width: e.en, height: e.boy, loading: "lazy" }) : null)); }));
+odaKap.addEventListener("webglcontextlost", () => setTimeout(() => { const t = $("canvas", odaKap), g = t?.getContext("webgl2"); if (g?.isContextLost() && !oda.classList.contains("sade-oda")) { galeri?.yokEt(); galeri = null; odaKap.parentElement.classList.remove("hazir"); sadeOda(); } }, 1500), true);
 const sadeOda = () => { oda.classList.add("sade-oda"); oda.style.height = "auto"; for (const r of $$(".oda-liste img")) r.src = r.dataset.src; $(".oda-bekle").textContent = ""; };
 gorunce(oda, async () => {
-  const b = $(".oda-bekle"); try { b.textContent = "oda hazırlanıyor"; const { kur } = await import("./galeri3b.js");
+  const b = $(".oda-bekle"); try { b.textContent = "oda hazırlanıyor"; const { kur } = await import("./galeri3b.js?v=5");
     galeri = await kur(odaKap, { eserler: eserler.map(e => ({ ...e, ...(takas[e.id] ? { src: eserler.find(x => x.id === takas[e.id]).src } : e.tur === "film" ? { src: e.src.replace(".webp", "-oda.webp") } : {}) })), kok: "medya/", sakin, yukleme: p => { b.textContent = p < 1 ? "mumlar yanıyor" : ""; }, ac: (id, r) => { eserBitti = () => { eserBitti = () => {}; galeri.devam(); }; eserAc(takas[id] || id, null, r); } });
-    b.textContent = ""; oda.style.height = galeri.durakSayisi * 72 + "svh"; $(".oda-kap").parentElement.classList.add("hazir"); kaydir();
+    b.textContent = ""; oda.style.height = `calc(${galeri.durakSayisi * 72} * var(--bh))`; $(".oda-kap").parentElement.classList.add("hazir"); kaydir();
   } catch (h) { console.info("3B oda yerine sade duvar:", h.message); sadeOda(); }
 }, "120%");
 
@@ -167,12 +182,12 @@ const haritaCiz = () => { if (!iplik) return; const r = harita.getBoundingClient
 gorunce(harita, haritaKur, "80%"); addEventListener("resize", () => { if (sonKip) haritaKur(); });
 
 /* ---------- çiçek ---------- */
-const cicek = $("#cicek"), cT = $(".zambak", cicek), kod = $("#zambak-kod code"), KOD = 'zambak.aç("bir tanem")'; let cZ = null, aci = 0;
+const cicek = $("#cicek"), cT = $(".zambak", cicek), kod = $("#zambak-kod code"), KOD = 'zambak.aç("bir tanem")'; let cC = null, aci = 0;
 kod.textContent = sakin ? KOD : "";
-const kodYaz = async () => { if (!sakin) for (let i = 1; i <= KOD.length; i++) { kod.textContent = KOD.slice(0, i); await bekle(58); } cZ?.yaz(); setTimeout(() => cZ?.turYukle(), 5200); };
-gorunce(cicek, async () => { try { cZ = await zambak(cT, { ...BUKET, sakin, don: true, hucre: innerWidth < 600 ? 3 : 3.5, tamTur: () => olay("zambakTur"), yer: (w, h) => w > h ? { x: w * .32, genis: Math.min(h * .77, w * .58), alt: -10 } : { x: w * .5, genis: Math.min(w * 1.02, h * .8), alt: 4 } }); gorunce(cT, kodYaz, "-35%"); } catch { cT.hidden = true; } }, "60%");
-$("#zambak-kod").onclick = () => { cZ?.yaz(); };
-cT.addEventListener("keydown", e => { const d = { ArrowLeft: 12, ArrowRight: -12 }[e.key]; if (!d) return; e.preventDefault(); cZ?.cevir(d); aci = (aci + d + 360) % 360; cT.setAttribute("aria-valuenow", aci); });
+const kodYaz = async () => { cC.ac(); setTimeout(() => cC.z?.turYukle(), 5200); if (!sakin) for (let i = 1; i <= KOD.length; i++) { kod.textContent = KOD.slice(0, i); await bekle(58); } };
+gorunce(cicek, () => { cC = canliCicek(cT, { ...BUKET, sakin, don: true, hucre: innerWidth < 600 ? 3 : 3.5, tamTur: () => olay("zambakTur"), yer: (w, h) => w > h ? { x: w * .32, genis: Math.min(h * .77, w * .58), alt: -10 } : { x: w * .5, genis: Math.min(w * 1.02, h * .8), alt: 4 } }); gorunce(cT, kodYaz, "-14%"); }, "60%");
+$("#zambak-kod").onclick = () => { cC?.ac(); };
+cT.addEventListener("keydown", e => { const d = { ArrowLeft: 12, ArrowRight: -12 }[e.key]; if (!d) return; e.preventDefault(); cC?.z?.cevir(d); aci = (aci + d + 360) % 360; cT.setAttribute("aria-valuenow", aci); });
 
 /* ---------- gelecek, hayal, kedi ---------- */
 { const f = F[M.yuzuk.foto], k = $(".gelecek-foto"); k.append(el("figure", { className: "cerceve sampanya" }, el("button", { type: "button", "aria-label": "Fotoğrafı büyüt", onclick() { eserAc("f" + f.id, this); } }, resim(f, "(max-aspect-ratio:1/1) 88vw, 42vw")))); const p = $$(".gelecek-yazi > p"); p[0].textContent = M.yuzuk.ad; p[1].textContent = M.yuzuk.yazi;
@@ -191,13 +206,13 @@ const kalpCiz = () => { const k = kalp.getBoundingClientRect(), h = innerHeight;
   for (const { b, dx, dy, d, son, g } of taslar) { const q = 1 - (1 - sik((p - g) / .62)) ** 3, t = 1 - q; b.style.transform = `translate3d(${(dx * W * t).toFixed(1)}px,${(dy * H * t).toFixed(1)}px,0) rotate(${(d * t + son).toFixed(2)}deg) scale(${(1 + t * .9).toFixed(3)})`; b.style.opacity = sik(q * 2.2 + .15).toFixed(2); } };
 
 /* ---------- son zarf ---------- */
-const sonS = $(".son-sahne"), sonM = $("#son-mektup"); sonM.append(...[Object.assign(new Image(755, 1006), { src: "medya/sahne/son-zambak.webp", alt: "", className: "son-zambak", loading: "lazy" }), el("p", { className: "cumle" }, M.son.cumle), el("p", { className: "kapanis" }, M.son.kapanis), el("p", { className: "imza" }, M.son.imza)]);
+const sonS = $(".son-sahne"), sonM = $("#son-mektup"); sonM.append(...[Object.assign(new Image(755, 1006), { loading: "lazy", src: "medya/sahne/son-zambak.webp", alt: "", className: "son-zambak", loading: "lazy" }), el("p", { className: "cumle" }, M.son.cumle), el("p", { className: "kapanis" }, M.son.kapanis), el("p", { className: "imza" }, M.son.imza)]);
 $("#son-ac").onclick = () => { if (sonS.classList.contains("son-oynuyor")) return; const goster = () => { sonM.hidden = false; sonM.focus({ preventScroll: true }); v?.remove(); }; let v = null; if (sakin) return goster(); sonS.scrollIntoView({ behavior: "smooth" }); v = filmYap(); $("picture", sonS).after(v); const vaz = setTimeout(goster, 7000); v.onplaying = () => sonS.classList.add("son-oynuyor"); v.onended = () => { clearTimeout(vaz); goster(); }; v.onerror = goster; v.play().catch(goster); };
 
 /* ---------- yıldız mektubu ---------- */
 const ymD = $("#yildiz-mektubu"), ymK = $(".ym-kagit"), ymA = $("#yildiz-ac");
 if (M.yildiz) {
-  ymK.append(Object.assign(new Image(436, 476), { src: "medya/sahne/yildiz.webp", alt: "" }), el("p", { className: "hitap" }, M.yildiz.hitap), ...M.yildiz.yazi.map(x => el("p", {}, x)), el("p", { className: "imza" }, M.yildiz.imza));
+  ymK.append(Object.assign(new Image(436, 476), { loading: "lazy", src: "medya/sahne/yildiz.webp", alt: "" }), el("p", { className: "hitap" }, M.yildiz.hitap), ...M.yildiz.yazi.map(x => el("p", {}, x)), el("p", { className: "imza" }, M.yildiz.imza));
   ymA.onclick = () => { const r = $("img", ymA).getBoundingClientRect(); ac(ymD); ymD.scrollTop = 0; ymK.focus({ preventScroll: true }); if (sakin) return;
     const y = $("img", ymK), h = y.getBoundingClientRect();                                                    // yıldız yerinden kalkar, kâğıdın başına konar; kâğıt altından açılır
     y.animate([{ transform: `translate(${r.left + r.width / 2 - h.left - h.width / 2}px,${r.top + r.height / 2 - h.top - h.height / 2}px) scale(${r.width / h.width})` }, { transform: "none" }], { duration: 900, easing: YAY });
@@ -223,7 +238,7 @@ function kaydir() {
   if (!sakin) { const r = hik.getBoundingClientRect(); if (r.top < h && r.bottom > 0) hikayeCiz(sik(oran(hik) * 1.02)); }
   const o = oda.getBoundingClientRect(); if (o.top < h * 1.2 && o.bottom > -h * .2 && galeri) { galeri.ilerleme(oran(oda)); $(".oda-baslik").style.opacity = sik(1 - (-o.top / h - .12) * 2.4).toFixed(2); }
   haritaCiz(); kalpCiz();
-  simdi = bolumler.findLast(b => b.getBoundingClientRect().top < h * .5) || bolumler[0]; $("span", menuB).textContent = simdi.id === "bas" ? "içindekiler" : simdi.dataset.ad;
+  simdi = bolumler.filter(b => b.getBoundingClientRect().top < h * .5).pop() || bolumler[0]; $("span", menuB).textContent = simdi.id === "bas" ? "içindekiler" : simdi.dataset.ad;
   const y = scrollY; if (Math.abs(y - sonY) > 6) { menuB.classList.toggle("gizle", (y > sonY && y > h * .6 && simdi.id !== "oda") || yildizS.getBoundingClientRect().top < h * .6); sonY = y; }
 }
 const iste = () => { if (!istek) { istek = true; requestAnimationFrame(kaydir); } };
@@ -231,7 +246,12 @@ addEventListener("scroll", iste, { passive: true }); addEventListener("resize", 
 for (const o of olanlar) olay(o);
 
 let gorulmus = false; try { gorulmus = sessionStorage.getItem("mavie") === "1"; } catch {}
-if (gorulmus || (location.hash && $(location.hash.replace(/[^#\w-]/g, "") || "#yok"))) bitir(true); else hazirla();
+if (gorulmus || (location.hash && $(location.hash.replace(/[^#\w-]/g, "") || "#yok"))) bitir(true); else { const b = bekle(2500); Promise.race([b, basC.resim]).then(() => { if (acildi) return; hazirla(); if (film) film.addEventListener("canplaythrough", gerisi, { once: true }); setTimeout(gerisi, 9000); }); }
 kaydir(); window.mavieHazir = true;
+// çiçek galerisinden dönünce kaldığı yere gelir
+addEventListener("pagehide", () => { try { const b = simdi || bolumler[0]; sessionStorage.setItem("mavie-yer", JSON.stringify([b.id, Math.round(-b.getBoundingClientRect().top)])); } catch {} });
+{ let git = null; try { const [id, d] = JSON.parse(sessionStorage.getItem("mavie-yer")) || []; if (gorulmus && performance.getEntriesByType("navigation")[0]?.type === "back_forward" && id) { const b = document.getElementById(id); git = () => scrollTo({ top: b.getBoundingClientRect().top + scrollY + d, behavior: "instant" }); } } catch {}
+  if (!git && location.hash === "#galeri-kapi") git = () => scrollTo({ top: $("#galeri-kapi").getBoundingClientRect().top + scrollY - 30, behavior: "instant" });
+  if (git) { history.scrollRestoration = "manual"; git(); addEventListener("load", () => { git(); setTimeout(git, 250); setTimeout(() => { history.scrollRestoration = "auto"; }, 800); }); } }
 
 if (window.top !== window) $(".galeri-kapi").target = "_blank";                       // çerçeve içinde açıldıysa galeri yeni sekmede açılsın

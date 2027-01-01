@@ -1,6 +1,6 @@
 /* Emir'in kendi kaydı. Tek bir ses öğesi var; gramofon ve "beni özlediğinde aç" zarfı onun iki yüzü.
    Dosya ancak dokununca yüklenir. <audio> kullanılıyor, çünkü Web Audio iPhone'da sessize alma tuşuna takılır. */
-import { SURE, YUKSEKLIK } from "./ses-veri.js";
+import { SURE, YUKSEKLIK } from "./ses-veri.js?v=5";
 const YOL = window.MAVIE.sesKaydi, sakin = matchMedia("(prefers-reduced-motion: reduce)").matches, ANAHTAR = "mavie-ses";
 const sik = (a, b, c) => Math.min(c, Math.max(b, a)), el = (t, o = {}, ...k) => { const e = document.createElement(t); for (const [a, v] of Object.entries(o)) a in e && !a.includes("-") ? e[a] = v : e.setAttribute(a, v); e.append(...k); return e; };
 const saat = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}.${String(s % 60).padStart(2, "0")}`; }, sozle = s => { s = Math.round(s); return `${Math.floor(s / 60)} dakika ${s % 60} saniye`; };
@@ -64,7 +64,7 @@ export const sesNotu = () => YOL ? oynatici("zarf", true) : null;
 export function gramofon(bol) {
   if (!YOL) return bol.remove();
   const d = bol.querySelector(".gramofon"), t = d.querySelector("canvas"), x = t.getContext("2d"), isik = d.querySelector(".ses-isik"), atlas = new Image(), yuz = oynatici("gramofon"), KN = 48, SU = 6; bol.querySelector(".ses-yazi").append(yuz); d.onclick = () => cal("gramofon");
-  atlas.src = "medya/sahne/plak.webp"; let hiz = 0, aci = 0, son = 0, harfZ = 0, harf = 0, kare = 0, gorunur = false, parlak = 0;
+  let hiz = 0, aci = 0, son = 0, harfZ = 0, harf = 0, kare = 0, gorunur = false, parlak = 0;
   const mini = el("button", { type: "button", className: "ses-mini", hidden: true, innerHTML: '<i></i>' }); document.body.append(mini); mini.onclick = () => cal("gramofon");
   const miniBak = () => { mini.hidden = gorunur || baslatan !== "gramofon" || (durum === "dur" && !mini.dataset.kal); if (durum !== "dur") mini.dataset.kal = 1; if (gorunur) delete mini.dataset.kal; mini.classList.toggle("doner", durum === "cal"); mini.setAttribute("aria-label", durum === "dur" ? "Emir’in sesine devam et" : "Emir’in sesini durdur"); };
   const don = z => { kare = 0; const s = Math.min(.1, (z - son) / 1000 || 0); son = z; hiz += ((durum === "cal" ? 1 : 0) - hiz) * Math.min(1, s * 2.4); aci += hiz * s * KN / 3.3;
@@ -73,5 +73,5 @@ export function gramofon(bol) {
     if (durum === "cal" && y > .3 && z > harfZ) { harfZ = z + 380 + Math.random() * 340; const h = el("span", { className: "ses-harf", "aria-hidden": "true" }, "birtanem"[harf++ % 8]); d.append(h); const a = -3.3 + Math.random() * 3.1, u = d.clientWidth * (.44 + Math.random() * .22); h.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: .9, offset: .7 }, { transform: `translate(calc(-50% + ${Math.cos(a) * u}px),calc(-50% + ${Math.sin(a) * u * .8}px)) rotate(${(Math.random() - .5) * 50}deg) scale(1)`, opacity: 0 }], { duration: 4200, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => h.remove(); }
     if (gorunur && (durum === "cal" || hiz > .01)) kare = requestAnimationFrame(don); };
   const uyan = () => { miniBak(); d.setAttribute("aria-label", durum === "dur" ? "Gramofon: Emir’in sesini dinle" : "Gramofon: durdur"); if (!sakin && gorunur && !kare && (durum === "cal" || hiz > .01)) { son = performance.now(); kare = requestAnimationFrame(don); } };
-  new IntersectionObserver(([e]) => { gorunur = e.isIntersecting; uyan(); }, { threshold: .12 }).observe(bol); dinle.add(uyan);
+  new IntersectionObserver(([e]) => { gorunur = e.isIntersecting; if (gorunur && !atlas.src) atlas.src = "medya/sahne/plak.webp"; uyan(); }, { threshold: .12 }).observe(bol); dinle.add(uyan);
 }
