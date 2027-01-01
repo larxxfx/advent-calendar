@@ -69,7 +69,7 @@ const adin = $("#adin"), bas = $("#bas"); adin.replaceChildren(el("span", {}, "Z
 let basZ = null, basla = false;
 const BUKET = { kok: "medya/buket/", kelBoy: .27, dallar: [[.285, .375, -.10, 1], [.475, .115, .06, 1], [.70, .345, .08, -1], [.50, .575, .02, -1]] };   // karşılamada ve "Sana bir buket"te aynı buket
 const basYer = (w, h) => w > h ? { x: w * .772, genis: Math.min(h * .77, w * .49), alt: -h * .012 } : { x: w * .49, genis: Math.min(w * 1.1, (h - 62) * .55), alt: -62 };
-zambak($(".zambak", bas), { ...BUKET, ...(innerHeight > innerWidth && { dallar: [BUKET.dallar[0], ...BUKET.dallar.slice(2)] }), sakin, yer: basYer, hucre: innerWidth < 600 ? 3 : 3.5 }).then(z => { basZ = z; if (basla) z.yaz(); }).catch(() => { $(".zambak", bas).style.background = "url(medya/mektup/kagit-not.webp) -9999px 0 no-repeat"; });
+zambak($(".zambak", bas), { ...BUKET, ...(innerHeight > innerWidth && { dallar: [BUKET.dallar[0], ...BUKET.dallar.slice(2)] }), sakin, yer: basYer, hucre: innerWidth < 600 ? 3 : 3.5 }).then(z => { basZ = z; if (basla) z.yaz(); }).catch(() => { const t = $(".zambak", bas), i = Object.assign(new Image(1200, 1500), { src: "medya/buket/acik.webp", alt: "", className: "zambak-resim" }), yerles = () => { const y = basYer(t.clientWidth, t.clientHeight); Object.assign(i.style, { width: y.genis + "px", left: y.x - y.genis / 2 + "px", bottom: -(y.alt || 0) + "px" }); }; t.after(i); yerles(); addEventListener("resize", yerles); });   // kodla çizilemeyen cihazda buketin resmi
 const karsila = () => { basla = true; basZ?.yaz(); requestAnimationFrame(() => bas.classList.add("yazildi")); $("#menu-ac").hidden = false; };
 
 /* ---------- açılış zarfı ---------- */
