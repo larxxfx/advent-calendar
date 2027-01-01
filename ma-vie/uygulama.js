@@ -1,6 +1,6 @@
 /* MA VIE. Sahneler Blender'da çizildi; burada yerleşir, kaydırmaya ve dokunmaya cevap verir. */
 import { zambak } from "./zambak.js?v=5";
-import { gramofon, sesNotu } from "./ses.js?v=5";
+import { gramofon, sesNotu } from "./ses.js?v=6";
 import { bahce } from "./bahce.js?v=5";
 const M = window.MAVIE, $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const sakin = matchMedia("(prefers-reduced-motion: reduce)").matches, dikMi = () => innerWidth <= innerHeight;

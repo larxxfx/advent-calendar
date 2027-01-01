@@ -1,7 +1,7 @@
-/* Emir'in kendi kaydı. Tek bir ses öğesi var; gramofon ve "beni özlediğinde aç" zarfı onun iki yüzü.
+/* Emir'in kendi kaydı, altında bu kayda özel yazılmış kısık bir piyano (FluidR3 piyano sesi, MIT lisansı, Frank Wen). Tek bir ses öğesi var; gramofon ve "beni özlediğinde aç" zarfı onun iki yüzü.
    Dosya ancak dokununca yüklenir. <audio> kullanılıyor, çünkü Web Audio iPhone'da sessize alma tuşuna takılır. */
-import { SURE, YUKSEKLIK } from "./ses-veri.js?v=5";
-const YOL = window.MAVIE.sesKaydi, sakin = matchMedia("(prefers-reduced-motion: reduce)").matches, ANAHTAR = "mavie-ses";
+import { SURE, YUKSEKLIK } from "./ses-veri.js?v=6";
+const YOL = window.MAVIE.sesKaydi, sakin = matchMedia("(prefers-reduced-motion: reduce)").matches, ANAHTAR = "mavie-ses-m";
 const sik = (a, b, c) => Math.min(c, Math.max(b, a)), el = (t, o = {}, ...k) => { const e = document.createElement(t); for (const [a, v] of Object.entries(o)) a in e && !a.includes("-") ? e[a] = v : e.setAttribute(a, v); e.append(...k); return e; };
 const saat = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}.${String(s % 60).padStart(2, "0")}`; }, sozle = s => { s = Math.round(s); return `${Math.floor(s / 60)} dakika ${s % 60} saniye`; };
 const yukseklik = t => YUKSEKLIK[sik(Math.floor(t * 8), 0, YUKSEKLIK.length - 1)] / 255;
